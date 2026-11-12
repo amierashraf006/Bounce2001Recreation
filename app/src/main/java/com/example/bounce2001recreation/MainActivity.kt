@@ -5,46 +5,71 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.bounce2001recreation.ui.controls.GameControls
+import com.example.bounce2001recreation.ui.controls.GameHud
+import com.example.bounce2001recreation.ui.loop.GameViewModel
+import com.example.bounce2001recreation.ui.render.BounceGameCanvas
 import com.example.bounce2001recreation.ui.theme.Bounce2001RecreationTheme
+import kotlinx.coroutines.isActive
 
 class MainActivity : ComponentActivity() {
+
+    private val gameViewModel: GameViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //Force Landscape
+
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         enableEdgeToEdge()
+
         setContent {
             Bounce2001RecreationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                val gameState by gameViewModel.gameState.collectAsState()
+
+                // Compose provides the MonotonicFrameClock required by withFrameNanos
+                LaunchedEffect(Unit) {
+                    var lastFrameNanos = withFrameNanos { it }
+                    while (isActive) {
+                        withFrameNanos { currentFrameNanos ->
+                            val deltaTime = ((currentFrameNanos - lastFrameNanos) / 1_000_000_000f)
+                                .coerceAtMost(0.05f)
+                            lastFrameNanos = currentFrameNanos
+                            gameViewModel.onFrameTick(deltaTime)
+                        }
+                    }
+                }
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    BounceGameCanvas(
+                        gameState = gameState,
+                        tileSize = gameViewModel.tileSize,
+                        modifier = Modifier.fillMaxSize()
                     )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding()
+                    ) {
+                        GameHud(gameState = gameState)
+
+                        GameControls(
+                            onLeftChanged = { gameViewModel.setMoveLeft(it) },
+                            onRightChanged = { gameViewModel.setMoveRight(it) },
+                            onJumpTriggered = { gameViewModel.triggerJump() }
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Bounce2001RecreationTheme {
-        Greeting("Android")
     }
 }
