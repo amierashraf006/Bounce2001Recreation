@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import com.example.bounce2001recreation.data.models.BallState
 import com.example.bounce2001recreation.data.models.GameState
 import com.example.bounce2001recreation.data.models.LevelMap
@@ -21,19 +22,26 @@ fun BounceGameCanvas(
     modifier: Modifier = Modifier,
     gameState: GameState,
     tileSize: Float = 64f
+
 ) {
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF87CEEB)) // Classic Nokia Bounce sky blue background
+            .background(Color(0xFF87CEEB))
     ) {
-        // 1. Draw the Level Grid (Bricks, Spikes, Rings, etc.)
-        gameState.currentLevel?.let { levelMap ->
-            drawLevelGrid(levelMap, tileSize)
-        }
+        val levelMap = gameState.currentLevel ?: return@Canvas
 
-        // 2. Draw the Iconic Red Ball on top of the level
-        drawBall(gameState.ball)
+        // Calculate independent horizontal and vertical stretch factors
+        val levelPixelWidth = levelMap.widthInTiles * tileSize
+        val levelPixelHeight = levelMap.heightInTiles * tileSize
+
+        val scaleX = if (levelPixelWidth > 0f) size.width / levelPixelWidth else 1f
+        val scaleY = if (levelPixelHeight > 0f) size.height / levelPixelHeight else 1f
+
+        scale(scaleX = scaleX, scaleY = scaleY, pivot = Offset.Zero) {
+            drawLevelGrid(levelMap, tileSize)
+            drawBall(gameState.ball)
+        }
     }
 }
 

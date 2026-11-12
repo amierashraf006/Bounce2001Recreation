@@ -7,7 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,24 +50,28 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Box(modifier = Modifier.fillMaxSize()) {
-                    BounceGameCanvas(
-                        gameState = gameState,
-                        tileSize = gameViewModel.tileSize,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                // Use Column so GameHud sits at the top and the game sits UNDER it
+                Column (modifier = Modifier.fillMaxSize()) {
+
+                    // Top HUD Bar
+                    GameHud(gameState = gameState)
 
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding()
+                            .fillMaxWidth()
+                            .weight(1f)
                     ) {
-                        GameHud(gameState = gameState)
+                        BounceGameCanvas(
+                            gameState = gameState,
+                            tileSize = gameViewModel.tileSize,
+                            modifier = Modifier.fillMaxSize()
+                        )
 
                         GameControls(
                             onLeftChanged = { gameViewModel.setMoveLeft(it) },
                             onRightChanged = { gameViewModel.setMoveRight(it) },
-                            onJumpTriggered = { gameViewModel.triggerJump() }
+                            onJumpTriggered = { gameViewModel.triggerJump() },
+                            modifier = Modifier.safeDrawingPadding()
                         )
                     }
                 }
