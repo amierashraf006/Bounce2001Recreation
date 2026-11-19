@@ -34,13 +34,14 @@ class GameViewModel : ViewModel() {
         )
 
         return GameState(
-            status = GameStatus.PLAYING,
+            status = GameStatus.MAIN_MENU, // Starts on Main Menu (change to PLAYING if testing directly)
             ball = startBall,
             currentLevel = debugMap,
             ringsRemaining = ringCount
         )
     }
 
+    // --- Input Callbacks (Dev 3 GameControls) ---
     fun setMoveLeft(active: Boolean) {
         isMovingLeft = active
     }
@@ -53,7 +54,33 @@ class GameViewModel : ViewModel() {
         jumpRequested = true
     }
 
-    // Called every frame by LaunchedEffect in MainActivity
+    // --- Menu & Pause Transitions (Dev 3 GameHud & GameMenus) ---
+    fun startGame() {
+        _gameState.update { it.copy(status = GameStatus.PLAYING) }
+    }
+
+    fun pauseGame() {
+        if (_gameState.value.status == GameStatus.PLAYING) {
+            isMovingLeft = false
+            isMovingRight = false
+            _gameState.update { it.copy(status = GameStatus.PAUSED) }
+        }
+    }
+
+    fun resumeGame() {
+        if (_gameState.value.status == GameStatus.PAUSED) {
+            _gameState.update { it.copy(status = GameStatus.PLAYING) }
+        }
+    }
+
+    fun restartLevel() {
+        isMovingLeft = false
+        isMovingRight = false
+        jumpRequested = false
+        _gameState.value = createInitialState().copy(status = GameStatus.PLAYING)
+    }
+
+    // --- Frame Ticker Update (Driven by MainActivity) ---
     fun onFrameTick(deltaTime: Float) {
         if (_gameState.value.status != GameStatus.PLAYING) return
 
@@ -67,9 +94,54 @@ class GameViewModel : ViewModel() {
                 levelMap = currentState.currentLevel,
                 tileSize = tileSize
             )
-
             jumpRequested = false
-            currentState.copy(ball = physicsResult.updatedBall)
+
+            // 1. Spike Collision -> Lose 1 life & respawn at start (or Game Over)
+            if (physicsResult.hitSpike) {
+                val remainingLives = currentState.lives - 1
+                isMovingLeft = false
+                isMovingRight = false
+
+                return@update if (remainingLives <= 0) {
+                    currentState.copy(lives = 0, status = GameStatus.GAME_OVER)
+                } else {
+                    currentState.copy(
+                        lives = remainingLives,
+                        ball = BallState(xX = tileSize * 1.5f, yY = tileSize * 1.5f, radius = 20f)
+                    )
+                }
+            }
+
+            // 2. Ring Collection -> Remove collected rings from map, update counter & score
+            var updatedMap = currentState.currentLevel
+            var updatedRings = currentState.ringsRemaining
+            var updatedScore = currentState.score
+
+            if (physicsResult.collectedRings.isNotEmpty() && updatedMap != null) {
+                val newGrid = updatedMap.grid.mapIndexed { rowIdx, row ->
+                    row.mapIndexed { colIdx, tile ->
+                        if ((rowIdx to colIdx) in physicsResult.collectedRings) TileType.EMPTY else tile
+                    }
+                }
+                updatedMap = updatedMap.copy(grid = newGrid)
+                updatedRings = (updatedRings - physicsResult.collectedRings.size).coerceAtLeast(0)
+                updatedScore += physicsResult.collectedRings.size * 500
+            }
+
+            // 3. Level Exit -> Complete level only when all rings are collected
+            val nextStatus = if (physicsResult.reachedExit && updatedRings == 0) {
+                GameStatus.LEVEL_COMPLETE
+            } else {
+                currentState.status
+            }
+
+            currentState.copy(
+                status = nextStatus,
+                ball = physicsResult.updatedBall,
+                currentLevel = updatedMap,
+                ringsRemaining = updatedRings,
+                score = updatedScore
+            )
         }
     }
 }

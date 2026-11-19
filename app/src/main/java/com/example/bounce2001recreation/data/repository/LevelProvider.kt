@@ -18,13 +18,13 @@ object LevelProvider {
 
         val sampleGrid = listOf(
             listOf(b, b, b, b, b, b, b, b, b, b, b, b, b, b, b),
-            listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, r, b),
+            listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, e, b),
             listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, e, b),
             listOf(b, e, e, b, b, b, e, e, e, e, b, b, b, e, b),
             listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, e, b),
             listOf(b, e, e, e, s, s, s, e, e, e, e, e, e, e, b),
             listOf(b, b, e, e, b, b, b, e, e, e, b, b, e, e, b),
-            listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, x, b),
+            listOf(b, r, e, e, e, e, e, e, e, e, e, e, e, x, b),
             listOf(b, b, b, b, b, b, b, b, b, b, b, b, b, b, b)
         )
 
