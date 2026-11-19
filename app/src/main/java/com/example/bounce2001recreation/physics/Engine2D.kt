@@ -114,10 +114,10 @@ object Engine2D {
         val collectedRings = mutableListOf<Pair<Int, Int>>()
 
         // Simple bounding box envelope around the ball coordinates
-        val leftTile = ((x - radius) / tileSize).toInt()
-        val rightTile = ((x + radius) / tileSize).toInt()
-        val topTile = ((y - radius) / tileSize).toInt()
-        val bottomTile = ((y + radius) / tileSize).toInt()
+        val leftTile = ((finalX - radius) / tileSize).toInt()
+        val rightTile = ((finalX + radius) / tileSize).toInt()
+        val topTile = ((finalY - radius) / tileSize).toInt()
+        val bottomTile = ((finalY + radius) / tileSize).toInt()
 
         // Loop through surrounding overlapping tiles to evaluate obstacles
         for (row in topTile..bottomTile) {
@@ -128,27 +128,45 @@ object Engine2D {
 
                     when(tileType){
                         TileType.BRICK -> {
-                            // Determine overlap dimension depths to evaluate intercept vectors
                             val tileLeft = col * tileSize
+                            val tileRight = tileLeft + tileSize
                             val tileTop = row * tileSize
+                            val tileBottom = tileTop + tileSize
 
-                            // Rudimentary block intersection correction
-                            if (vy > 0 && (y + radius) > tileTop && (y - radius) < tileTop) {
-                                // Hit floor block
-                                finalY = tileTop - radius
-                                finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
-                                if (!isGravityInverted) finalJumpCount = 0
-                            } else if (vy < 0 && (y - radius) < (tileTop + tileSize) && (y + radius) > tileTop) {
-                                // Hit ceiling block
-                                finalY = tileTop + tileSize + radius
-                                finalVy = if (isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
-                                if (isGravityInverted) finalJumpCount = 0
-                            } else if (vx < 0 && (x - radius) < (tileLeft + tileSize) && (x + radius) > tileLeft){
-                                // Hit left block
-                                finalX = tileLeft + tileSize + radius
-                            } else if (vx > 0 && (x + radius) > (tileLeft - tileSize) && (x - radius) < tileLeft) {
-                                // Hit right block
-                                finalX = tileLeft - radius
+                            // Calculate overlap on all 4 sides using live finalX / finalY
+                            val overlapLeft = (finalX + radius) - tileLeft
+                            val overlapRight = tileRight - (finalX - radius)
+                            val overlapTop = (finalY + radius) - tileTop
+                            val overlapBottom = tileBottom - (finalY - radius)
+
+                            // Only resolve if the ball is actually penetrating this brick
+                            if (overlapLeft > 0f && overlapRight > 0f && overlapTop > 0f && overlapBottom > 0f) {
+                                val minOverlapX = minOf(overlapLeft, overlapRight)
+                                val minOverlapY = minOf(overlapTop, overlapBottom)
+
+                                // Push out along the shallowest axis so walls & floors work simultaneously
+                                if (minOverlapX < minOverlapY) {
+                                    if (overlapLeft < overlapRight) {
+                                        // Hit left side of brick (moving right)
+                                        finalX = tileLeft - radius
+                                    } else {
+                                        // Hit right side of brick (moving left)
+                                        finalX = tileRight + radius
+                                    }
+                                    finalVx = 0f
+                                } else {
+                                    if (overlapTop < overlapBottom) {
+                                        // Hit top of brick (floor)
+                                        finalY = tileTop - radius
+                                        finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                        if (!isGravityInverted) finalJumpCount = 0
+                                    } else {
+                                        // Hit bottom of brick (ceiling)
+                                        finalY = tileBottom + radius
+                                        finalVy = if (isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                        if (isGravityInverted) finalJumpCount = 0
+                                    }
+                                }
                             }
                         }
                         TileType.SPIKE -> {
