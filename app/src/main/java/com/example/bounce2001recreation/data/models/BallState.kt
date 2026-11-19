@@ -7,5 +7,6 @@ data class BallState (
     val velocityX: Float = 0f,   // Current horizontal momentum
     val velocityY: Float = 0f,   // Current vertical momentum
     val isSuperBall: Boolean = false, // True if inflated/heavy status is active
-    val isGravityInverted: Boolean = false
+    val isGravityInverted: Boolean = false,
+    val jumpCount: Int = 0
 )

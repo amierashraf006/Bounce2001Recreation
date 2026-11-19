@@ -58,7 +58,7 @@ class GameViewModel : ViewModel() {
         if (_gameState.value.status != GameStatus.PLAYING) return
 
         _gameState.update { currentState ->
-            val nextBall = Engine2D.updateBall(
+            val physicsResult = Engine2D.updateBall(
                 oldState = currentState.ball,
                 deltaTime = deltaTime,
                 moveLeft = isMovingLeft,
@@ -69,7 +69,7 @@ class GameViewModel : ViewModel() {
             )
 
             jumpRequested = false
-            currentState.copy(ball = nextBall)
+            currentState.copy(ball = physicsResult.updatedBall)
         }
     }
 }
