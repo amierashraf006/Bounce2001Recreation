@@ -55,13 +55,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // LAYER 1: Active Gameplay (HUD + Canvas + Touch Controls)
+                    // LAYER 1: Active Gameplay (Canvas + Touch Controls + HUD at bottom)
                     Column(modifier = Modifier.fillMaxSize()) {
-                        GameHud(
-                            gameState = gameState,
-                            onPauseClicked = { gameViewModel.pauseGame() }
-                        )
-
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -80,6 +75,11 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.safeDrawingPadding()
                             )
                         }
+
+                        GameHud(
+                            gameState = gameState,
+                            onPauseClicked = { gameViewModel.pauseGame() }
+                        )
                     }
 
                     // LAYER 2: Menu & Status Overlays
