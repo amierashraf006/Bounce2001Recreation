@@ -1,17 +1,29 @@
 package com.example.bounce2001recreation.ui.render
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.example.bounce2001recreation.R
 import com.example.bounce2001recreation.data.models.BallState
 import com.example.bounce2001recreation.data.models.GameState
 import com.example.bounce2001recreation.data.models.LevelMap
@@ -24,10 +36,34 @@ fun BounceGameCanvas(
     tileSize: Float = 64f
 
 ) {
+    val context = LocalContext.current
+    val grassDirtBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val treeBarkBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.treebark_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.greenforest_background),
+            contentDescription = "Forest Background",
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer(
+                    scaleX = 1.1f,
+                    scaleY = 1.1f
+                ),
+            contentScale = ContentScale.Crop
+        )
+
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF87CEEB))
     ) {
         val levelMap = gameState.currentLevel ?: return@Canvas
 
@@ -39,13 +75,19 @@ fun BounceGameCanvas(
         val scaleY = if (levelPixelHeight > 0f) size.height / levelPixelHeight else 1f
 
         scale(scaleX = scaleX, scaleY = scaleY, pivot = Offset.Zero) {
-            drawLevelGrid(levelMap, tileSize)
+            drawLevelGrid(levelMap, tileSize, grassDirtBitmap, treeBarkBitmap)
             drawBall(gameState.ball)
+            }
         }
     }
 }
 
-private fun DrawScope.drawLevelGrid(map: LevelMap, tileSize: Float) {
+private fun DrawScope.drawLevelGrid(
+    map: LevelMap,
+    tileSize: Float,
+    grassDirtBitmap: ImageBitmap?,
+    treeBarkBitmap: ImageBitmap?
+) {
     map.grid.forEachIndexed { rowIndex, row ->
         row.forEachIndexed { colIndex, tileType ->
             val left = colIndex * tileSize
@@ -55,14 +97,18 @@ private fun DrawScope.drawLevelGrid(map: LevelMap, tileSize: Float) {
 
             when (tileType) {
                 TileType.BRICK -> {
-                    // Classic red-brown brick block with mortar border
-                    drawRect(color = Color(0xFFB71C1C), topLeft = topLeft, size = size)
-                    drawRect(
-                        color = Color(0xFFFFCDD2),
-                        topLeft = topLeft,
-                        size = size,
-                        style = Stroke(width = 2f)
-                    )
+                    val bitmapToDraw = if ((colIndex == 0 || colIndex == map.widthInTiles - 1) && treeBarkBitmap != null) {
+                        treeBarkBitmap
+                    } else {
+                        grassDirtBitmap
+                    }
+                    if (bitmapToDraw != null) {
+                        drawImage(
+                            image = bitmapToDraw,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
                 }
 
                 TileType.SPIKE -> {
