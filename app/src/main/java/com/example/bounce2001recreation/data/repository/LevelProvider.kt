@@ -15,17 +15,30 @@ object LevelProvider {
         val s = TileType.SPIKE
         val r = TileType.GOLD_RING
         val x = TileType.LEVEL_EXIT
+        val w = TileType.WATER
+        val d = TileType.DIRT
+        val tb = TileType.TREEBARK
+        val gu = TileType.GRAVITY_UP
+        val gd = TileType.GRAVITY_DOWN
+        val ip = TileType.INFLATE_PUMP
+        val dp = TileType.DEFLATE_PUMP
+        val gsl = TileType.GRASSDIRT_SLANTED_LEFT
+        val gsr = TileType.GRASSDIRT_SLANTED_RIGHT
+        val gf = TileType.GRASSDIRT_FLOAT
+        val gfr = TileType.GRASSDIRT_FLOAT_RIGHT
+        val gfl = TileType.GRASSDIRT_FLOAT_LEFT
+
 
         val sampleGrid = listOf(
-            listOf(b, b, b, b, b, b, b, b, b, b, b, b, b, b, b),
-            listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, e, b),
-            listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, e, b),
-            listOf(b, e, e, b, b, b, e, e, e, e, b, b, b, e, b),
-            listOf(b, e, e, e, e, e, e, e, e, e, e, e, e, e, b),
-            listOf(b, e, e, e, s, s, s, e, e, e, e, e, e, e, b),
-            listOf(b, b, e, e, b, b, b, e, e, e, b, b, e, e, b),
-            listOf(b, r, e, e, e, e, e, e, e, e, e, e, e, x, b),
-            listOf(b, b, b, b, b, b, b, b, b, b, b, b, b, b, b)
+            listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, e, e, gu, w, gd, e, e, e, e, ip, dp, b, e, tb),
+            listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, e, e, e, e, e, e, e, e, gfl, gf, gfr, e, e, tb),
+            listOf(tb, gfr, e, e, e, e, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, r, e, e, gsl, b, gsr, e, e, e, e, e, e, x, tb),
+            listOf(b, b, b, b, d, d, d, b, b, b, b, b, b, b, tb)
         )
 
         return LevelMap(

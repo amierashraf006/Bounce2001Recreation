@@ -10,5 +10,12 @@ enum class TileType {
     INFLATE_PUMP,   // Makes the ball big
     DEFLATE_PUMP,   // Makes the ball small
     GOLD_RING,      // Level objective collectible
-    LEVEL_EXIT      // Opened door to finish the map
+    LEVEL_EXIT,     // Opened door to finish the map
+    GRASSDIRT_FLOAT,
+    GRASSDIRT_FLOAT_LEFT,
+    GRASSDIRT_FLOAT_RIGHT,
+    GRASSDIRT_SLANTED_LEFT,
+    GRASSDIRT_SLANTED_RIGHT,
+    TREEBARK,
+    DIRT
 }
