@@ -1,0 +1,24 @@
+[33m0c6fe3e[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m, [m[1;31morigin/feature/game-enhancement[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mfeature/game-enhancement[m[33m)[m feat: integrate custom forest background, grassdirt and treebark tile textures, reposition HUD below canvas, and fix Compose build dependencies
+[33mabaf78c[m Merge pull request #11 from amierashraf006/feat/menus
+[33ma3669c0[m feat: added basic game menus
+[33m8b420bc[m Merge pull request #10 from amierashraf006/feat/smoothPhysics
+[33m9159b16[m feat: correct right side collision
+[33m5c5f85e[m Merge pull request #9 from amierashraf006/feat/edit-physics
+[33me34a008[m edited physics
+[33m01d2cd2[m Merge pull request #8 from amierashraf006/feature/correctOutput
+[33maa5935e[m feat: make a few correction to the main playing screen to make the scaling correct
+[33m7056076[m Merge pull request #7 from amierashraf006/feature/gameLoop
+[33m89d3414[m feat: added GameLoop
+[33mdef50df[m Merge pull request #6 from amierashraf006/feature/gameCanvas
+[33me28db50[m feat: added GameCanvas
+[33m2d6d4b2[m Merge pull request #5 from amierashraf006/feature/gameHud
+[33m94e12b8[m Merge pull request #4 from amierashraf006/feature/GameControls
+[33mda44550[m feat: added GameControls
+[33m9a119f9[m feat: added GameHud
+[33m9367d3b[m Merge pull request #3 from amierashraf006/feature/physics-engine
+[33meafd414[m added physics
+[33m57611c0[m Merge pull request #2 from amierashraf006/feature/game-models
+[33mc708a54[m feat: completed game models for later use
+[33m28b9051[m Merge pull request #1 from amierashraf006/feature/horizontalScreen
+[33m22b97a2[m Locking landscape orientation
+[33m3d49aa7[m Initial commit

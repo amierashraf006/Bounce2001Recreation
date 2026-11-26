@@ -1,5 +1,6 @@
 package com.example.bounce2001recreation.ui.controls
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +23,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import com.example.bounce2001recreation.R
 import com.example.bounce2001recreation.data.models.GameState
 
 @Composable
@@ -49,10 +52,10 @@ fun GameHud(
             verticalAlignment = Alignment.CenterVertically
         ) {
             repeat(gameState.lives.coerceAtLeast(0)) {
-                Box(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .background(Color(0xFFD32F2F), shape = CircleShape)
+                Image(
+                    painter = painterResource(id = R.drawable.life_tileset),
+                    contentDescription = "Life",
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }

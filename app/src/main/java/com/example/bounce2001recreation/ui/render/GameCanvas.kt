@@ -38,12 +38,77 @@ fun BounceGameCanvas(
 ) {
     val context = LocalContext.current
     val grassDirtBitmap = remember(tileSize) {
-        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_tileset)
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_flat_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val grassDirtFloatBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_float_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val grassDirtFloatLeftBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_floatleft_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val grassDirtFloatRightBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_floatright_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val grassDirtSlantedLeftBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_slantedleft_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val grassDirtSlantedRightBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.grassdirt_slantedright_tileset)
         val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
         scaled?.asImageBitmap()
     }
     val treeBarkBitmap = remember(tileSize) {
         val original = BitmapFactory.decodeResource(context.resources, R.drawable.treebark_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val dirtBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.dirt_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val coinBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.coin_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val spikeBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.spike_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val doorBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.door_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val gravityUpBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.gravityup_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val gravityDownBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.gravitydown_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val inflateBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.inflate_tileset)
+        val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
+        scaled?.asImageBitmap()
+    }
+    val deflateBitmap = remember(tileSize) {
+        val original = BitmapFactory.decodeResource(context.resources, R.drawable.deflate_tileset)
         val scaled = original?.let { android.graphics.Bitmap.createScaledBitmap(it, tileSize.toInt(), tileSize.toInt(), true) }
         scaled?.asImageBitmap()
     }
@@ -75,7 +140,25 @@ fun BounceGameCanvas(
         val scaleY = if (levelPixelHeight > 0f) size.height / levelPixelHeight else 1f
 
         scale(scaleX = scaleX, scaleY = scaleY, pivot = Offset.Zero) {
-            drawLevelGrid(levelMap, tileSize, grassDirtBitmap, treeBarkBitmap)
+            drawLevelGrid(
+                levelMap,
+                tileSize,
+                grassDirtBitmap,
+                grassDirtFloatBitmap,
+                grassDirtFloatLeftBitmap,
+                grassDirtFloatRightBitmap,
+                grassDirtSlantedLeftBitmap,
+                grassDirtSlantedRightBitmap,
+                treeBarkBitmap,
+                dirtBitmap,
+                coinBitmap,
+                spikeBitmap,
+                doorBitmap,
+                gravityUpBitmap,
+                gravityDownBitmap,
+                inflateBitmap,
+                deflateBitmap
+            )
             drawBall(gameState.ball)
             }
         }
@@ -86,7 +169,20 @@ private fun DrawScope.drawLevelGrid(
     map: LevelMap,
     tileSize: Float,
     grassDirtBitmap: ImageBitmap?,
-    treeBarkBitmap: ImageBitmap?
+    grassDirtFloatBitmap: ImageBitmap?,
+    grassDirtFloatLeftBitmap: ImageBitmap?,
+    grassDirtFloatRightBitmap: ImageBitmap?,
+    grassDirtSlantedLeftBitmap: ImageBitmap?,
+    grassDirtSlantedRightBitmap: ImageBitmap?,
+    treeBarkBitmap: ImageBitmap?,
+    dirtBitmap: ImageBitmap?,
+    coinBitmap: ImageBitmap?,
+    spikeBitmap: ImageBitmap?,
+    doorBitmap: ImageBitmap?,
+    gravityUpBitmap: ImageBitmap?,
+    gravityDownBitmap: ImageBitmap?,
+    inflateBitmap: ImageBitmap?,
+    deflateBitmap: ImageBitmap?
 ) {
     map.grid.forEachIndexed { rowIndex, row ->
         row.forEachIndexed { colIndex, tileType ->
@@ -96,15 +192,81 @@ private fun DrawScope.drawLevelGrid(
             val size = Size(tileSize, tileSize)
 
             when (tileType) {
+
                 TileType.BRICK -> {
-                    val bitmapToDraw = if ((colIndex == 0 || colIndex == map.widthInTiles - 1) && treeBarkBitmap != null) {
-                        treeBarkBitmap
-                    } else {
-                        grassDirtBitmap
-                    }
-                    if (bitmapToDraw != null) {
+                    if (grassDirtBitmap != null) {
                         drawImage(
-                            image = bitmapToDraw,
+                            image = grassDirtBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.GRASSDIRT_FLOAT -> {
+                    if (grassDirtFloatBitmap != null) {
+                        drawImage(
+                            image = grassDirtFloatBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.GRASSDIRT_FLOAT_LEFT -> {
+                    if (grassDirtFloatLeftBitmap != null) {
+                        drawImage(
+                            image = grassDirtFloatLeftBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.GRASSDIRT_FLOAT_RIGHT -> {
+                    if (grassDirtFloatRightBitmap != null) {
+                        drawImage(
+                            image = grassDirtFloatRightBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.GRASSDIRT_SLANTED_LEFT -> {
+                    if (grassDirtSlantedLeftBitmap != null) {
+                        drawImage(
+                            image = grassDirtSlantedLeftBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.GRASSDIRT_SLANTED_RIGHT -> {
+                    if (grassDirtSlantedRightBitmap != null) {
+                        drawImage(
+                            image = grassDirtSlantedRightBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.TREEBARK -> {
+                    if (treeBarkBitmap != null) {
+                        drawImage(
+                            image = treeBarkBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    }
+                }
+
+                TileType.DIRT -> {
+                    if (dirtBitmap != null) {
+                        drawImage(
+                            image = dirtBitmap,
                             dstOffset = IntOffset(left.toInt(), top.toInt()),
                             dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
                         )
@@ -112,14 +274,22 @@ private fun DrawScope.drawLevelGrid(
                 }
 
                 TileType.SPIKE -> {
-                    // Sharp grey triangular spike pointing upward
-                    val spikePath = Path().apply {
-                        moveTo(left + tileSize / 2f, top)
-                        lineTo(left + tileSize, top + tileSize)
-                        lineTo(left, top + tileSize)
-                        close()
+                    if (spikeBitmap != null) {
+                        drawImage(
+                            image = spikeBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        // Sharp grey triangular spike pointing upward fallback
+                        val spikePath = Path().apply {
+                            moveTo(left + tileSize / 2f, top)
+                            lineTo(left + tileSize, top + tileSize)
+                            lineTo(left, top + tileSize)
+                            close()
+                        }
+                        drawPath(path = spikePath, color = Color(0xFF424242))
                     }
-                    drawPath(path = spikePath, color = Color(0xFF424242))
                 }
 
                 TileType.WATER -> {
@@ -128,36 +298,82 @@ private fun DrawScope.drawLevelGrid(
                 }
 
                 TileType.GOLD_RING -> {
-                    // Vertical golden oval ring
-                    drawOval(
-                        color = Color(0xFFFFD700),
-                        topLeft = Offset(left + tileSize * 0.25f, top + tileSize * 0.1f),
-                        size = Size(tileSize * 0.5f, tileSize * 0.8f),
-                        style = Stroke(width = 6f)
-                    )
+                    if (coinBitmap != null) {
+                        drawImage(
+                            image = coinBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        // Vertical golden oval ring fallback
+                        drawOval(
+                            color = Color(0xFFFFD700),
+                            topLeft = Offset(left + tileSize * 0.25f, top + tileSize * 0.1f),
+                            size = Size(tileSize * 0.5f, tileSize * 0.8f),
+                            style = Stroke(width = 6f)
+                        )
+                    }
                 }
 
                 TileType.LEVEL_EXIT -> {
-                    // Dark archway door
-                    drawRect(color = Color(0xFF212121), topLeft = topLeft, size = size)
+                    if (doorBitmap != null) {
+                        drawImage(
+                            image = doorBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        // Dark archway door fallback
+                        drawRect(color = Color(0xFF212121), topLeft = topLeft, size = size)
+                    }
                 }
 
-                TileType.GRAVITY_UP, TileType.GRAVITY_DOWN -> {
-                    // Purple gravity hoop
-                    drawRect(
-                        color = Color(0xFF7B1FA2),
-                        topLeft = Offset(left + tileSize * 0.35f, top),
-                        size = Size(tileSize * 0.3f, tileSize)
-                    )
+                TileType.GRAVITY_UP -> {
+                    if (gravityUpBitmap != null) {
+                        drawImage(
+                            image = gravityUpBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        drawRect(color = Color(0xFF7B1FA2), topLeft = topLeft, size = size)
+                    }
                 }
 
-                TileType.INFLATE_PUMP, TileType.DEFLATE_PUMP -> {
-                    // Green pump pad
-                    drawRect(
-                        color = Color(0xFF388E3C),
-                        topLeft = Offset(left, top + tileSize * 0.6f),
-                        size = Size(tileSize, tileSize * 0.4f)
-                    )
+                TileType.GRAVITY_DOWN -> {
+                    if (gravityDownBitmap != null) {
+                        drawImage(
+                            image = gravityDownBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        drawRect(color = Color(0xFF7B1FA2), topLeft = topLeft, size = size)
+                    }
+                }
+
+                TileType.INFLATE_PUMP -> {
+                    if (inflateBitmap != null) {
+                        drawImage(
+                            image = inflateBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        drawRect(color = Color(0xFF388E3C), topLeft = topLeft, size = size)
+                    }
+                }
+
+                TileType.DEFLATE_PUMP -> {
+                    if (deflateBitmap != null) {
+                        drawImage(
+                            image = deflateBitmap,
+                            dstOffset = IntOffset(left.toInt(), top.toInt()),
+                            dstSize = IntSize(tileSize.toInt(), tileSize.toInt())
+                        )
+                    } else {
+                        drawRect(color = Color(0xFF388E3C), topLeft = topLeft, size = size)
+                    }
                 }
 
                 TileType.EMPTY -> Unit // Draw nothing for airspace
@@ -168,7 +384,7 @@ private fun DrawScope.drawLevelGrid(
 
 private fun DrawScope.drawBall(ball: BallState) {
     val center = Offset(ball.xX, ball.yY)
-    val ballColor = if (ball.isSuperBall) Color(0xFF1565C0) else Color(0xFFD32F2F)
+    val ballColor = if (ball.isSuperBall) Color(0xFF1565C0) else Color(0xFF2E7D32)
 
     // Main ball body
     drawCircle(

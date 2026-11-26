@@ -127,7 +127,12 @@ object Engine2D {
                     val tileType = map.grid.getOrNull(row)?.getOrNull(col) ?: TileType.EMPTY
 
                     when(tileType){
-                        TileType.BRICK -> {
+                        TileType.BRICK,
+                        TileType.GRASSDIRT_FLOAT,
+                        TileType.GRASSDIRT_FLOAT_LEFT,
+                        TileType.GRASSDIRT_FLOAT_RIGHT,
+                        TileType.TREEBARK,
+                        TileType.DIRT -> {
                             val tileLeft = col * tileSize
                             val tileRight = tileLeft + tileSize
                             val tileTop = row * tileSize
@@ -166,6 +171,40 @@ object Engine2D {
                                         finalVy = if (isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
                                         if (isGravityInverted) finalJumpCount = 0
                                     }
+                                }
+                            }
+                        }
+
+                        TileType.GRASSDIRT_SLANTED_LEFT -> {
+                            val tileLeft = col * tileSize
+                            val tileRight = tileLeft + tileSize
+                            val tileTop = row * tileSize
+                            val tileBottom = tileTop + tileSize
+
+                            if (finalX >= tileLeft && finalX <= tileRight) {
+                                val localX = finalX - tileLeft
+                                val surfaceY = tileBottom - localX
+                                if (finalY + radius >= surfaceY && finalY - radius <= tileBottom) {
+                                    finalY = surfaceY - radius
+                                    finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                    if (!isGravityInverted) finalJumpCount = 0
+                                }
+                            }
+                        }
+
+                        TileType.GRASSDIRT_SLANTED_RIGHT -> {
+                            val tileLeft = col * tileSize
+                            val tileRight = tileLeft + tileSize
+                            val tileTop = row * tileSize
+                            val tileBottom = tileTop + tileSize
+
+                            if (finalX >= tileLeft && finalX <= tileRight) {
+                                val localX = finalX - tileLeft
+                                val surfaceY = tileTop + localX
+                                if (finalY + radius >= surfaceY && finalY - radius <= tileBottom) {
+                                    finalY = surfaceY - radius
+                                    finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                    if (!isGravityInverted) finalJumpCount = 0
                                 }
                             }
                         }
