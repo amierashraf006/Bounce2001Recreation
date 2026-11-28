@@ -99,6 +99,7 @@ class GameViewModel : ViewModel() {
             // 1. Spike Collision -> Lose 1 life & respawn at start (or Game Over)
             if (physicsResult.hitSpike) {
                 val remainingLives = currentState.lives - 1
+                com.example.bounce2001recreation.ui.audio.SoundManager.playPop()
                 isMovingLeft = false
                 isMovingRight = false
 
@@ -117,6 +118,7 @@ class GameViewModel : ViewModel() {
             var updatedRings = currentState.ringsRemaining
             var updatedScore = currentState.score
 
+
             if (physicsResult.collectedRings.isNotEmpty() && updatedMap != null) {
                 val newGrid = updatedMap.grid.mapIndexed { rowIdx, row ->
                     row.mapIndexed { colIdx, tile ->
@@ -126,10 +128,12 @@ class GameViewModel : ViewModel() {
                 updatedMap = updatedMap.copy(grid = newGrid)
                 updatedRings = (updatedRings - physicsResult.collectedRings.size).coerceAtLeast(0)
                 updatedScore += physicsResult.collectedRings.size * 500
+                com.example.bounce2001recreation.ui.audio.SoundManager.playRing()
             }
 
             // 3. Level Exit -> Complete level only when all rings are collected
             val nextStatus = if (physicsResult.reachedExit && updatedRings == 0) {
+                com.example.bounce2001recreation.ui.audio.SoundManager.playLevelComplete()
                 GameStatus.LEVEL_COMPLETE
             } else {
                 currentState.status
@@ -137,6 +141,7 @@ class GameViewModel : ViewModel() {
 
             currentState.copy(
                 status = nextStatus,
+                exitLocked = physicsResult.reachedExit && updatedRings > 0,
                 ball = physicsResult.updatedBall,
                 currentLevel = updatedMap,
                 ringsRemaining = updatedRings,

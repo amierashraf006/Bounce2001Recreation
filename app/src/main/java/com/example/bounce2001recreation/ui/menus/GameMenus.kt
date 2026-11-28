@@ -25,10 +25,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun MainMenuScreen(
-    onStartGame: () -> Unit
+    onStartGame: () -> Unit,
+    onLevelSelect:() -> Unit
 ) {
     MenuOverlayContainer(
         title = "BOUNCE 2001",
@@ -40,6 +45,13 @@ fun MainMenuScreen(
             text = "START GAME",
             containerColor = Color(0xFFD32F2F),
             onClick = onStartGame
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        RetroMenuButton(
+            text = "LEVEL SELECT",
+            containerColor = Color(0xFF455A64),
+            onClick = onLevelSelect
         )
     }
 }
@@ -184,6 +196,78 @@ private fun RetroMenuButton(
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace
+        )
+    }
+}
+
+@Composable
+fun LevelSelectScreen(
+    highestUnlockedLevel: Int,
+    onSelectLevel: (Int) -> Unit,
+    onBack: () -> Unit
+) {
+    MenuOverlayContainer(
+        title = "LEVEL SELECT",
+        subtitle = "CHOOSE YOUR LEVEL"
+    ) {
+        for (level in 1..3) {
+            val unlocked = level <= highestUnlockedLevel
+
+            Button(
+                onClick = { onSelectLevel(level) },
+                enabled = unlocked,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF388E3C)
+                ),
+                modifier = Modifier.width(180.dp)
+            ) {
+                Text(
+                    text = if (unlocked)
+                        "LEVEL $level"
+                    else
+                        "LEVEL $level - LOCKED",
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        RetroMenuButton(
+            text = "BACK",
+            containerColor = Color(0xFF455A64),
+            onClick = onBack
+        )
+    }
+}
+@Composable
+fun MainMenuScreen(
+    onStartGame: () -> Unit
+) {
+    val showLevelSelect =
+        androidx.compose.runtime.saveable.rememberSaveable {
+            androidx.compose.runtime.mutableStateOf(false)
+        }
+
+    if (showLevelSelect.value) {
+        LevelSelectScreen(
+            highestUnlockedLevel = 1,
+            onSelectLevel = { level ->
+                if (level == 1) {
+                    showLevelSelect.value = false
+                    onStartGame()
+                }
+            },
+            onBack = {
+                showLevelSelect.value = false
+            }
+        )
+    } else {
+        MainMenuScreen(
+            onStartGame = onStartGame,
+            onLevelSelect = {
+                showLevelSelect.value = true
+            }
         )
     }
 }

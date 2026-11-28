@@ -81,24 +81,36 @@ class MainActivity : ComponentActivity() {
                             onPauseClicked = { gameViewModel.pauseGame() }
                         )
                     }
+                    if (gameState.status == GameStatus.PLAYING) {
+                        com.example.bounce2001recreation.ui.controls.ExitLockedWarning(
+                            gameState = gameState,
+                            modifier = Modifier.align(
+                                androidx.compose.ui.Alignment.Center
+                            )
+                        )
+                    }
 
                     // LAYER 2: Menu & Status Overlays
                     when (gameState.status) {
                         GameStatus.MAIN_MENU -> MainMenuScreen(
                             onStartGame = { gameViewModel.startGame() }
                         )
+
                         GameStatus.PAUSED -> PauseOverlay(
                             onResume = { gameViewModel.resumeGame() },
                             onRestart = { gameViewModel.restartLevel() }
                         )
+
                         GameStatus.GAME_OVER -> GameOverOverlay(
                             score = gameState.score,
                             onRestart = { gameViewModel.restartLevel() }
                         )
+
                         GameStatus.LEVEL_COMPLETE -> LevelCompleteOverlay(
                             score = gameState.score,
                             onNextLevel = { gameViewModel.restartLevel() }
                         )
+
                         GameStatus.PLAYING -> Unit
                     }
                 }

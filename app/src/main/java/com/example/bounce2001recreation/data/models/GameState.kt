@@ -10,5 +10,6 @@ data class GameState(
     val currentLevel: LevelMap? = null,
     val ringsRemaining: Int = 0,
     val score: Int = 0,
-    val lives: Int = 3
+    val lives: Int = 3,
+    val exitLocked: Boolean = false
 )

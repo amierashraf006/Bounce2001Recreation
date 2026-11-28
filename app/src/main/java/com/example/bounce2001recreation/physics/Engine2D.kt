@@ -66,7 +66,8 @@ object Engine2D {
         var currentJumpCount = oldState.jumpCount
         if (attemptJump && currentJumpCount < MAX_JUMPS){
             targetVelocityY = JUMP_IMPULSE * gravityDirection
-            currentJumpCount++ //Consume 1 jump
+            currentJumpCount++ //Con // sume 1 jump
+            com.example.bounce2001recreation.ui.audio.SoundManager.playJump()
         }
 
         // 4. Calculate Intended Displacement Vectors

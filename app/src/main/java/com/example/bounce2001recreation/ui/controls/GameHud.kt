@@ -59,7 +59,7 @@ fun GameHud(
                 )
             }
         }
-
+            GameStatusIndicators(gameState)
         // Center: Remaining Gold Rings
         Text(
             text = "RINGS: ${gameState.ringsRemaining}",
@@ -81,6 +81,7 @@ fun GameHud(
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace
             )
+            com.example.bounce2001recreation.ui.audio.SoundToggle()
 
             Box(
                 contentAlignment = Alignment.Center,
@@ -101,5 +102,78 @@ fun GameHud(
             }
         }
       }
+    }
+}@Composable
+fun GameStatusIndicators(gameState: GameState) {
+
+    androidx.compose.foundation.layout.Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = "LVL " + (
+                    gameState.currentLevel?.id
+                        ?.toString()?.padStart(2, '0') ?: "--"
+                    ),
+            color = Color.White,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace
+        )
+
+        if (gameState.ball.isSuperBall) {
+            Text(
+                text = "SUPER BALL",
+                color = Color(0xFF69F0AE),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (gameState.ball.isGravityInverted) {
+            Text(
+                text = "GRAVITY ↑",
+                color = Color(0xFF80DEEA),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+@Composable
+fun ExitLockedWarning(
+    gameState: GameState,
+    modifier: Modifier = Modifier
+) {
+    val showWarning = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+
+    androidx.compose.runtime.LaunchedEffect(gameState.exitLocked) {
+        if (gameState.exitLocked) {
+            showWarning.value = true
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(showWarning.value) {
+        if (showWarning.value) {
+            kotlinx.coroutines.delay(1500)
+            showWarning.value = false
+        }
+    }
+
+    if (showWarning.value) {
+        Text(
+            text = "COLLECT ALL RINGS FIRST!",
+            color = Color(0xFFFFD700),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+            modifier = modifier
+                .background(
+                    Color.Black.copy(alpha = 0.85f),
+                    RoundedCornerShape(8.dp)
+                )
+                .padding(16.dp)
+        )
     }
 }
