@@ -40,9 +40,18 @@ object Engine2D {
         tileSize: Float // Scale factor: how many pixels wide/high a single grid tile is
     ): PhysicsResult {
         // 1. Calculate Target Horizontal Velocity
-        var targetVelocityX = 0f
-        if (moveLeft) targetVelocityX -= MOVE_SPEED
-        if (moveRight) targetVelocityX += MOVE_SPEED
+        var targetVelocityX = oldState.velocityX
+        val accel = 1500f * deltaTime
+
+        if (moveLeft) {
+            targetVelocityX = (targetVelocityX - accel).coerceAtLeast(-MOVE_SPEED)
+        } else if (moveRight) {
+            targetVelocityX = (targetVelocityX + accel).coerceAtMost(MOVE_SPEED)
+        } else {
+            // Gentle friction when no buttons are pressed (allows rolling down slopes)
+            targetVelocityX *= 0.92f
+            if (abs(targetVelocityX) < 6.5f) targetVelocityX = 0f
+        }
 
         // 2. Apply Gravity Acceleration
         val gravityDirection = if (oldState.isGravityInverted) -1f else 1f
@@ -86,7 +95,8 @@ object Engine2D {
             tileSize = tileSize,
             isSuperBall = oldState.isSuperBall,
             isGravityInverted = oldState.isGravityInverted,
-            jumpCount = currentJumpCount
+            jumpCount = currentJumpCount,
+            deltaTime = deltaTime
         )
     }
 
@@ -101,14 +111,18 @@ object Engine2D {
         tileSize: Float,
         isGravityInverted: Boolean,
         jumpCount: Int,
-        isSuperBall: Boolean
+        isSuperBall: Boolean,
+        deltaTime: Float
+
     ): PhysicsResult {
         var finalX = x
         var finalY = y
         var finalVx = vx
         var finalVy = vy
         var finalJumpCount = jumpCount
+        var finalIsGravityInverted = isGravityInverted
 
+        var hitWater = false
         var hitSpike = false
         var reachedExit = false
         val collectedRings = mutableListOf<Pair<Int, Int>>()
@@ -150,26 +164,24 @@ object Engine2D {
                                 val minOverlapY = minOf(overlapTop, overlapBottom)
 
                                 // Push out along the shallowest axis so walls & floors work simultaneously
-                                if (minOverlapX < minOverlapY) {
+                                if (minOverlapX < minOverlapY && finalY >= tileTop) {
+                                    // Side wall hit (only trigger if ball center isn't already above the ledge!)
                                     if (overlapLeft < overlapRight) {
-                                        // Hit left side of brick (moving right)
                                         finalX = tileLeft - radius
                                     } else {
-                                        // Hit right side of brick (moving left)
                                         finalX = tileRight + radius
                                     }
                                     finalVx = 0f
                                 } else {
+                                    // Floor / ceiling hit (allows rolling smoothly onto flat ledges from slopes!)
                                     if (overlapTop < overlapBottom) {
-                                        // Hit top of brick (floor)
                                         finalY = tileTop - radius
-                                        finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
-                                        if (!isGravityInverted) finalJumpCount = 0
+                                        finalVy = if (!finalIsGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                        if (!finalIsGravityInverted) finalJumpCount = 0
                                     } else {
-                                        // Hit bottom of brick (ceiling)
                                         finalY = tileBottom + radius
-                                        finalVy = if (isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
-                                        if (isGravityInverted) finalJumpCount = 0
+                                        finalVy = if (finalIsGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                        if (finalIsGravityInverted) finalJumpCount = 0
                                     }
                                 }
                             }
@@ -181,13 +193,22 @@ object Engine2D {
                             val tileTop = row * tileSize
                             val tileBottom = tileTop + tileSize
 
-                            if (finalX >= tileLeft && finalX <= tileRight) {
-                                val localX = finalX - tileLeft
+                            // On a '/' slope, the ball touches the ramp slightly to the right of its center
+                            val contactX = finalX + (radius * 0.707f)
+
+                            if (contactX >= tileLeft && finalX - radius <= tileRight) {
+                                val localX = (contactX - tileLeft).coerceIn(0f, tileSize)
                                 val surfaceY = tileBottom - localX
-                                if (finalY + radius >= surfaceY && finalY - radius <= tileBottom) {
-                                    finalY = surfaceY - radius
-                                    finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
-                                    if (!isGravityInverted) finalJumpCount = 0
+                                // Match the circle's bottom-right edge to the ramp surface
+                                val ballContactY = finalY + (radius * 0.707f)
+
+                                if (ballContactY >= surfaceY && finalY - radius <= tileBottom) {
+                                    finalY = surfaceY - (radius * 0.707f)
+                                    finalVy = if (!finalIsGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                    if (!finalIsGravityInverted) {
+                                        finalJumpCount = 0
+                                        finalVx -= GRAVITY * 0.7f * deltaTime
+                                    }
                                 }
                             }
                         }
@@ -198,16 +219,89 @@ object Engine2D {
                             val tileTop = row * tileSize
                             val tileBottom = tileTop + tileSize
 
-                            if (finalX >= tileLeft && finalX <= tileRight) {
-                                val localX = finalX - tileLeft
+                            // On a '\' slope, the ball touches the ramp slightly to the left of its center
+                            val contactX = finalX - (radius * 0.707f)
+
+                            if (finalX + radius >= tileLeft && contactX <= tileRight) {
+                                val localX = (contactX - tileLeft).coerceIn(0f, tileSize)
                                 val surfaceY = tileTop + localX
-                                if (finalY + radius >= surfaceY && finalY - radius <= tileBottom) {
-                                    finalY = surfaceY - radius
-                                    finalVy = if (!isGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
-                                    if (!isGravityInverted) finalJumpCount = 0
+                                // Match the circle's bottom-left edge to the ramp surface
+                                val ballContactY = finalY + (radius * 0.707f)
+
+                                if (ballContactY >= surfaceY && finalY - radius <= tileBottom) {
+                                    finalY = surfaceY - (radius * 0.707f)
+                                    finalVy = if (!finalIsGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+                                    if (!finalIsGravityInverted) {
+                                        finalJumpCount = 0
+                                        finalVx += GRAVITY * 0.7f * deltaTime
+                                    }
                                 }
                             }
                         }
+
+                        TileType.WATER -> {
+                            val tileLeft = col * tileSize
+                            val tileRight = tileLeft + tileSize
+                            val tileTop = row * tileSize
+                            val tileBottom = tileTop + tileSize
+
+                            // Check if the ball is actually overlapping this water tile
+                            if (finalX + radius > tileLeft && finalX - radius < tileRight &&
+                                finalY + radius > tileTop && finalY - radius < tileBottom) {
+
+                                // Only apply water physics once per frame (in case the ball touches 2 water tiles)
+                                if (!hitWater) {
+                                    hitWater = true
+
+                                    // 1. How deep is the ball in the water? (0.0 = surface, 1.0 = fully underwater)
+                                    val submerged = (((finalY + radius) - tileTop) / (radius * 2f)).coerceIn(0f, 1f)
+
+                                    // 2. Ball buoyancy (~2.2x GRAVITY so it floats comfortably at the surface)
+                                    val buoyancy = (GRAVITY * 2.2f) * submerged * deltaTime
+                                    finalVy += if (!finalIsGravityInverted) -buoyancy else buoyancy
+
+                                    // 3. Water drag so it slows down and settles on top
+                                    finalVx *= 0.92f
+                                    finalVy *= 0.88f
+
+                                    // 4. Allow jumping from the water
+                                    finalJumpCount = 0
+                                }
+                            }
+                        }
+
+                        TileType.GRAVITY_UP -> {
+                            val tileLeft = col * tileSize
+                            val tileRight = tileLeft + tileSize
+                            val tileTop = row * tileSize
+                            val tileBottom = tileTop + tileSize
+
+                            if (finalX + radius > tileLeft && finalX - radius < tileRight &&
+                                finalY + radius > tileTop && finalY - radius < tileBottom) {
+
+                                if (!finalIsGravityInverted) {
+                                    finalIsGravityInverted = true
+                                    finalJumpCount = 0 // Reset jump so player can jump off ceiling once they reach it
+                                }
+                            }
+                        }
+
+                        TileType.GRAVITY_DOWN -> {
+                            val tileLeft = col * tileSize
+                            val tileRight = tileLeft + tileSize
+                            val tileTop = row * tileSize
+                            val tileBottom = tileTop + tileSize
+
+                            if (finalX + radius > tileLeft && finalX - radius < tileRight &&
+                                finalY + radius > tileTop && finalY - radius < tileBottom) {
+
+                                if (finalIsGravityInverted) {
+                                    finalIsGravityInverted = false
+                                    finalJumpCount = 0 // Reset jump so player can jump once back on the floor
+                                }
+                            }
+                        }
+
                         TileType.SPIKE -> {
                             // Trigger hazard flag so Dev 5 can subtract a life and respawn the ball
                             hitSpike = true
@@ -227,6 +321,30 @@ object Engine2D {
                 }
             }
         }
+        // 2. SCREEN / MAP BOUNDARY CHECK (Option 2: Bottom edge kills & respawns)
+        val mapWidth = map.widthInTiles * tileSize
+        val mapHeight = map.heightInTiles * tileSize
+
+        // Keep inside Left & Right edges
+        if (finalX < radius) {
+            finalX = radius
+            finalVx = 0f
+        } else if (finalX > mapWidth - radius) {
+            finalX = mapWidth - radius
+            finalVx = 0f
+        }
+
+        // Keep inside Top edge (ceiling)
+        if (finalY < radius) {
+            finalY = radius
+            finalVy = if (finalIsGravityInverted) -finalVy * BOUNCE_DAMPING else 0f
+            if (finalIsGravityInverted) finalJumpCount = 0
+        }
+
+        // Bottom edge: Trigger death/respawn once the ball completely falls past the bottom
+        if (finalY - radius > mapHeight) {
+            hitSpike = true
+        }
 
         val updatedBall = BallState(
             xX = finalX,
@@ -235,7 +353,7 @@ object Engine2D {
             velocityX = finalVx,
             velocityY = finalVy,
             isSuperBall = isSuperBall,
-            isGravityInverted = isGravityInverted,
+            isGravityInverted = finalIsGravityInverted,
             jumpCount = finalJumpCount
         )
         return PhysicsResult(

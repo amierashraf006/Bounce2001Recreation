@@ -31,14 +31,14 @@ object LevelProvider {
 
         val sampleGrid = listOf(
             listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, e, e, e, gfl, gfr, e, e, e, e, e, e, e, e, tb),
+            listOf(tb, e, gf, gfr, e, gd, e, e, e, e, e, e, e, e, tb),
             listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
             listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
-            listOf(tb, e, e, gu, w, gd, e, e, e, e, ip, dp, b, e, tb),
             listOf(tb, e, e, e, e, e, e, e, e, e, e, e, e, e, tb),
-            listOf(tb, e, e, e, e, e, e, e, e, gfl, gf, gfr, e, e, tb),
-            listOf(tb, gfr, e, e, e, e, e, e, e, e, e, e, e, e, tb),
-            listOf(tb, r, e, e, gsl, b, gsr, e, e, e, e, e, e, x, tb),
-            listOf(b, b, b, b, d, d, d, b, b, b, b, b, b, b, tb)
+            listOf(tb, gfr, e, e, e, e, gu, e, e, e, e, e, e, e, tb),
+            listOf(tb, r, e, e, e, gsl, b, gsr, e, e, e, e, e, x, tb),
+            listOf(b, b, b, b, b, d, d, d, b, w, b, b, b, b, tb)
         )
 
         return LevelMap(

@@ -384,7 +384,7 @@ private fun DrawScope.drawLevelGrid(
 
 private fun DrawScope.drawBall(ball: BallState) {
     val center = Offset(ball.xX, ball.yY)
-    val ballColor = if (ball.isSuperBall) Color(0xFF1565C0) else Color(0xFF2E7D32)
+    val ballColor = if (ball.isSuperBall) Color(0xFF1565C0) else Color(0xFFFF0000)
 
     // Main ball body
     drawCircle(
