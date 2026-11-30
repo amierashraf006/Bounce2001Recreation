@@ -25,22 +25,90 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.bounce2001recreation.R
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 
 @Composable
 fun MainMenuScreen(
     onStartGame: () -> Unit
 ) {
-    MenuOverlayContainer(
-        title = "BOUNCE 2001",
-        subtitle = "CLASSIC EDITION",
-        backgroundColor = Color(0xFF121212),
-        showBallEmblem = true
-    ) {
-        RetroMenuButton(
-            text = "START GAME",
-            containerColor = Color(0xFFD32F2F),
-            onClick = onStartGame
+
+    val titleScale = remember { Animatable(0.4f) }
+
+    LaunchedEffect(Unit) {
+        titleScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = 0.3f,
+                stiffness = 150f
+            )
         )
+    }
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        // Background
+        Image(
+            painter = painterResource(
+                id = R.drawable.greenforest_background
+            ),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+
+        // Title
+        Image(
+            painter = painterResource(
+                id = R.drawable.title
+            ),
+            contentDescription = "BOUNCE 2001",
+            modifier = Modifier
+                .align(Alignment.Center)
+                .width(544.dp)
+                .height(170.dp)
+                .scale(titleScale.value),
+            contentScale = ContentScale.Fit
+        )
+
+        // Classic
+        Image(
+            painter = painterResource(
+                id = R.drawable.classic
+            ),
+            contentDescription = "CLASSIC EDITION",
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = (-120).dp)
+                .width(144.dp)
+                .height(32.dp),
+            contentScale = ContentScale.Fit
+        )
+
+        // Start button
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 140.dp)
+        ) {
+            RetroMenuButton(
+                text = "START GAME",
+                containerColor = Color(0xFFD32F2F),
+                onClick = onStartGame
+            )
+        }
     }
 }
 
@@ -49,23 +117,77 @@ fun PauseOverlay(
     onResume: () -> Unit,
     onRestart: () -> Unit
 ) {
-    MenuOverlayContainer(
-        title = "GAME PAUSED",
-        subtitle = "TAKE A BREATHER"
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            RetroMenuButton(
-                text = "RESUME",
-                containerColor = Color(0xFF388E3C),
-                onClick = onResume
+        // Pause window
+        Box(
+            modifier = Modifier
+                .width(800.dp)
+                .height(400.dp)
+        ) {
+            // Window background
+            Image(
+                painter = painterResource(
+                    id = R.drawable.gamepaused
+                ),
+                contentDescription = "GAME PAUSED",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit
             )
-            RetroMenuButton(
-                text = "RESTART",
-                containerColor = Color(0xFF455A64),
-                onClick = onRestart
-            )
+
+            // Buttons
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 90.dp),
+                horizontalArrangement = Arrangement.spacedBy(50.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PauseImageButton(
+                    imageRes = R.drawable.resume,
+                    description = "RESUME",
+                    onClick = onResume
+                )
+
+                PauseImageButton(
+                    imageRes = R.drawable.restart,
+                    description = "RESTART",
+                    onClick = onRestart
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun PauseImageButton(
+    imageRes: Int,
+    description: String,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember {
+        MutableInteractionSource()
+    }
+
+    val isPressed =
+        interactionSource.collectIsPressedAsState()
+
+    Image(
+        painter = painterResource(id = imageRes),
+        contentDescription = description,
+        modifier = Modifier
+            .width(102.dp)
+            .height(34.dp)
+            .alpha(if (isPressed.value) 0.5f else 1f)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            ),
+        contentScale = ContentScale.Fit
+    )
 }
 
 @Composable
