@@ -7,10 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,7 +27,6 @@ import com.example.bounce2001recreation.ui.theme.Bounce2001RecreationTheme
 import kotlinx.coroutines.isActive
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
@@ -90,19 +87,6 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize()
                             )
 
-                            GameControls(
-                                onLeftChanged = {
-                                    gameViewModel.setMoveLeft(it)
-                                },
-                                onRightChanged = {
-                                    gameViewModel.setMoveRight(it)
-                                },
-                                onJumpTriggered = {
-                                    gameViewModel.triggerJump()
-                                },
-                                modifier = Modifier.safeDrawingPadding()
-                            )
-
                             // Pause button
                             GamePauseButton(
                                 onPauseClicked = {
@@ -121,6 +105,26 @@ class MainActivity : ComponentActivity() {
                                 .align(Alignment.CenterEnd)
                                 .fillMaxWidth(hudRatio)
                                 .fillMaxHeight()
+                        )
+                    }
+
+                    // Right side controls
+                    if (gameState.status != GameStatus.MAIN_MENU) {
+                        GameControls(
+                            onLeftChanged = {
+                                gameViewModel.setMoveLeft(it)
+                            },
+                            onRightChanged = {
+                                gameViewModel.setMoveRight(it)
+                            },
+                            onJumpTriggered = {
+                                gameViewModel.triggerJump()
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .fillMaxWidth(0.25f)
+                                .fillMaxHeight(0.45f)
+                                .offset(x = 65.dp, y = 0.dp)
                         )
                     }
 
