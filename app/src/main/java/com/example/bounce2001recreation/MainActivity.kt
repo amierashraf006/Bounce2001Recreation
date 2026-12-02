@@ -27,6 +27,13 @@ import com.example.bounce2001recreation.ui.menus.PauseOverlay
 import com.example.bounce2001recreation.ui.render.BounceGameCanvas
 import com.example.bounce2001recreation.ui.theme.Bounce2001RecreationTheme
 import kotlinx.coroutines.isActive
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.dp
+import com.example.bounce2001recreation.ui.controls.GamePauseButton
 
 class MainActivity : ComponentActivity() {
 
@@ -56,11 +63,26 @@ class MainActivity : ComponentActivity() {
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     // LAYER 1: Active Gameplay (Canvas + Touch Controls + HUD at bottom)
-                    Column(modifier = Modifier.fillMaxSize()) {
+
+                    val hudRatio = 0.11f
+
+                    val columns =
+                        (gameState.currentLevel?.widthInTiles ?: 15)
+                            .coerceAtLeast(2)
+
+                    val canvasRatio =
+                        (1f - hudRatio) * columns / (columns - 1f)
+
+                    Box(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        // Game area
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
+                                .align(Alignment.CenterStart)
+                                .fillMaxWidth(canvasRatio)
+                                .fillMaxHeight()
+                                .clipToBounds()
                         ) {
                             BounceGameCanvas(
                                 gameState = gameState,
@@ -69,16 +91,36 @@ class MainActivity : ComponentActivity() {
                             )
 
                             GameControls(
-                                onLeftChanged = { gameViewModel.setMoveLeft(it) },
-                                onRightChanged = { gameViewModel.setMoveRight(it) },
-                                onJumpTriggered = { gameViewModel.triggerJump() },
+                                onLeftChanged = {
+                                    gameViewModel.setMoveLeft(it)
+                                },
+                                onRightChanged = {
+                                    gameViewModel.setMoveRight(it)
+                                },
+                                onJumpTriggered = {
+                                    gameViewModel.triggerJump()
+                                },
                                 modifier = Modifier.safeDrawingPadding()
+                            )
+
+                            // Pause button
+                            GamePauseButton(
+                                onPauseClicked = {
+                                    gameViewModel.pauseGame()
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .offset(x = 15.dp, y = 25.dp)
                             )
                         }
 
+                        // Right side HUD
                         GameHud(
                             gameState = gameState,
-                            onPauseClicked = { gameViewModel.pauseGame() }
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .fillMaxWidth(hudRatio)
+                                .fillMaxHeight()
                         )
                     }
 
