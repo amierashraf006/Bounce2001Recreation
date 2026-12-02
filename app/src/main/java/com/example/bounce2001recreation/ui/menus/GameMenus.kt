@@ -1,18 +1,12 @@
 package com.example.bounce2001recreation.ui.menus
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +33,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 
 @Composable
 fun MainMenuScreen(
@@ -195,16 +191,78 @@ fun GameOverOverlay(
     score: Int,
     onRestart: () -> Unit
 ) {
-    MenuOverlayContainer(
-        title = "GAME OVER",
-        titleColor = Color(0xFFEF5350),
-        subtitle = "FINAL SCORE: ${score.toString().padStart(6, '0')}"
+    // Flash animation
+    val titleAlpha = remember { mutableStateOf(1f) }
+
+    LaunchedEffect(Unit) {
+        repeat(3) {
+            titleAlpha.value = 0f
+            delay(250L)
+            titleAlpha.value = 1f
+            delay(250L)
+        }
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
     ) {
-        RetroMenuButton(
-            text = "TRY AGAIN",
-            containerColor = Color(0xFFD32F2F),
-            onClick = onRestart
-        )
+        // Game over window
+        Box(
+            modifier = Modifier
+                .width(560.dp)
+                .height(280.dp)
+        ) {
+            // Window background
+            Image(
+                painter = painterResource(
+                    id = R.drawable.background
+                ),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit
+            )
+
+            // Game over title
+            Image(
+                painter = painterResource(
+                    id = R.drawable.gameover
+                ),
+                contentDescription = "GAME OVER",
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(y = (-60).dp)
+                    .width(384.dp)
+                    .height(120.dp)
+                    .alpha(titleAlpha.value),
+                contentScale = ContentScale.Fit
+            )
+
+            // Score
+            Text(
+                text = "FINAL SCORE: ${score.toString().padStart(6, '0')}",
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(y = 35.dp),
+                color = Color(0xFF784A32),
+                fontSize = 20.sp,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Bold
+            )
+
+            // Try again button
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 20.dp)
+            ) {
+                RetroMenuButton(
+                    text = "TRY AGAIN",
+                    containerColor = Color(0xFFD32F2F),
+                    onClick = onRestart
+                )
+            }
+        }
     }
 }
 
@@ -213,75 +271,77 @@ fun LevelCompleteOverlay(
     score: Int,
     onNextLevel: () -> Unit
 ) {
-    MenuOverlayContainer(
-        title = "LEVEL COMPLETE!",
-        titleColor = Color(0xFFFFD700),
-        subtitle = "SCORE: ${score.toString().padStart(6, '0')}"
-    ) {
-        RetroMenuButton(
-            text = "NEXT LEVEL",
-            containerColor = Color(0xFF388E3C),
-            onClick = onNextLevel
-        )
+    // Flash animation
+    val titleAlpha = remember { mutableStateOf(1f) }
+
+    LaunchedEffect(Unit) {
+        repeat(3) {
+            titleAlpha.value = 0f
+            delay(250L)
+            titleAlpha.value = 1f
+            delay(250L)
+        }
     }
-}
 
-@Composable
-private fun MenuOverlayContainer(
-    title: String,
-    subtitle: String? = null,
-    titleColor: Color = Color.White,
-    backgroundColor: Color = Color.Black.copy(alpha = 0.8f),
-    showBallEmblem: Boolean = false,
-    content: @Composable () -> Unit
-) {
     Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundColor)
-            .padding(24.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+        // Level Complete window
+        Box(
             modifier = Modifier
-                .border(2.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
-                .background(Color(0xFF1E1E1E), RoundedCornerShape(16.dp))
-                .padding(horizontal = 40.dp, vertical = 28.dp)
+                .width(560.dp)
+                .height(280.dp)
         ) {
-            if (showBallEmblem) {
-                // Iconic Red Ball Logo
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Color(0xFFD32F2F), shape = CircleShape)
-                        .border(2.dp, Color.White.copy(alpha = 0.4f), CircleShape)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            Text(
-                text = title,
-                color = titleColor,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
+            // Window background
+            Image(
+                painter = painterResource(
+                    id = R.drawable.background
+                ),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit
             )
 
-            if (subtitle != null) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = subtitle,
-                    color = Color(0xFFFFD700),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = FontFamily.Monospace
+            // Level Complete title
+            Image(
+                painter = painterResource(
+                    id = R.drawable.levelcomplete
+                ),
+                contentDescription = "LEVEL COMPLETE!",
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(y = (-60).dp)
+                    .width(400.dp)
+                    .height(125.dp)
+                    .alpha(titleAlpha.value),
+                contentScale = ContentScale.Fit
+            )
+
+            // Score
+            Text(
+                text = "FINAL SCORE: ${score.toString().padStart(6, '0')}",
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(y = 35.dp),
+                color = Color(0xFF784A32),
+                fontSize = 20.sp,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.Bold
+            )
+
+            // Next level button
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 20.dp)
+            ) {
+                RetroMenuButton(
+                    text = "NEXT LEVEL",
+                    containerColor = Color(0xFF388E3C),
+                    onClick = onNextLevel
                 )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            content()
         }
     }
 }
@@ -303,7 +363,7 @@ private fun RetroMenuButton(
         Text(
             text = text,
             color = Color.White,
-            fontSize = 15.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace
         )
