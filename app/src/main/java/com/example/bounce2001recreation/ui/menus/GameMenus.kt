@@ -25,7 +25,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.bounce2001recreation.R
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -35,6 +41,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.delay
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 
 @Composable
 fun MainMenuScreen(
@@ -55,15 +64,64 @@ fun MainMenuScreen(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Background
-        Image(
-            painter = painterResource(
-                id = R.drawable.greenforest_background
-            ),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+
+        // Scrolling Background
+        val infiniteTransition = rememberInfiniteTransition()
+
+        val scrollProgress = infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(
+                    durationMillis = 20000,
+                    easing = LinearEasing
+                ),
+                repeatMode = RepeatMode.Restart
+            )
         )
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .clipToBounds()
+        ) {
+            val screenWidth = constraints.maxWidth
+
+            // Background 1
+            Image(
+                painter = painterResource(
+                    id = R.drawable.greenforest_background
+                ),
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .offset {
+                        IntOffset(
+                            x = -(scrollProgress.value * screenWidth).roundToInt(),
+                            y = 0
+                        )
+                    },
+                contentScale = ContentScale.Crop
+            )
+
+            // Background 2
+            Image(
+                painter = painterResource(
+                    id = R.drawable.greenforest_background
+                ),
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .offset {
+                        IntOffset(
+                            x = screenWidth -
+                                    (scrollProgress.value * screenWidth).roundToInt(),
+                            y = 0
+                        )
+                    },
+                contentScale = ContentScale.Crop
+            )
+        }
 
         // Title
         Image(
