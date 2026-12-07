@@ -1,30 +1,19 @@
 package com.example.bounce2001recreation.ui.controls
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.bounce2001recreation.R
 
 @Composable
 fun GameControls(
@@ -34,72 +23,92 @@ fun GameControls(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp)
+        modifier = modifier.padding(4.dp),
+        contentAlignment = Alignment.Center
     ) {
-        // Bottom-Left: Directional Movement (Left & Right)
-        Row(
-            modifier = Modifier.align(Alignment.BottomStart),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            HoldableGameButton(
-                label = "◀",
-                onPressStateChanged = onLeftChanged
-            )
-            HoldableGameButton(
-                label = "▶",
-                onPressStateChanged = onRightChanged
-            )
-        }
+        val buttonSize = 37.dp
 
-        // Bottom-Right: Jump Action Button
-        HoldableGameButton(
-            label = "▲",
-            isCircle = true,
-            modifier = Modifier.align(Alignment.BottomEnd),
-            onPressStateChanged = { isPressed ->
-                if (isPressed) onJumpTriggered()
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Jump
+            HoldableGameButton(
+                rotation = 0f,
+                buttonSize = buttonSize,
+                description = "Jump",
+                onPressStateChanged = { isPressed ->
+                    if (isPressed) onJumpTriggered()
+                }
+            )
+
+            // Left and Right
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                HoldableGameButton(
+                    rotation = -90f,
+                    buttonSize = buttonSize,
+                    description = "Left",
+                    onPressStateChanged = onLeftChanged
+                )
+
+                HoldableGameButton(
+                    rotation = 90f,
+                    buttonSize = buttonSize,
+                    description = "Right",
+                    onPressStateChanged = onRightChanged
+                )
             }
-        )
+        }
     }
 }
 
 @Composable
 private fun HoldableGameButton(
-    modifier: Modifier = Modifier,
-    label: String,
-    isCircle: Boolean = false,
+    rotation: Float,
+    buttonSize: Dp,
+    description: String,
     onPressStateChanged: (Boolean) -> Unit
 ) {
-    var isPressed by remember { mutableStateOf(false) }
-    val shape = if (isCircle) CircleShape else RoundedCornerShape(16.dp)
-    val bgColor = if (isPressed) Color.White.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.2f)
+    var isPressed by remember {
+        mutableStateOf(false)
+    }
+
+    val currentCallback by rememberUpdatedState(
+        onPressStateChanged
+    )
 
     Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(72.dp)
-            .clip(shape)
-            .background(bgColor)
-            .border(2.dp, Color.White.copy(alpha = 0.6f), shape)
+        modifier = Modifier
+            .size(buttonSize)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
                         isPressed = true
-                        onPressStateChanged(true)
-                        tryAwaitRelease()
-                        isPressed = false
-                        onPressStateChanged(false)
+                        currentCallback(true)
+
+                        try {
+                            tryAwaitRelease()
+                        } finally {
+                            isPressed = false
+                            currentCallback(false)
+                        }
                     }
                 )
-            }
+            },
+        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = label,
-            color = Color.White,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
+        Image(
+            painter = painterResource(
+                id = R.drawable.arrowhead
+            ),
+            contentDescription = description,
+            modifier = Modifier
+                .fillMaxSize()
+                .rotate(rotation)
+                .alpha(if (isPressed) 0.5f else 1f),
+            contentScale = ContentScale.Fit
         )
     }
 }

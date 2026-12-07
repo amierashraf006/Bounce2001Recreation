@@ -1,105 +1,164 @@
 package com.example.bounce2001recreation.ui.controls
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.painterResource
 import com.example.bounce2001recreation.R
 import com.example.bounce2001recreation.data.models.GameState
 
 @Composable
 fun GameHud(
     gameState: GameState,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+
+        // Tree bark background
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            repeat(9) {
+                Image(
+                    painter = painterResource(
+                        id = R.drawable.treebark_tileset
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentScale = ContentScale.FillBounds
+                )
+            }
+        }
+
+        // HUD content
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Top +
+                                WindowInsetsSides.End
+                    )
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.6f)
+                    .padding(
+                        horizontal = 6.dp,
+                        vertical = 10.dp
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                // Lives
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(3.5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(3) { index ->
+                        Image(
+                            painter = painterResource(
+                                id = R.drawable.life_tileset
+                            ),
+                            contentDescription = "Life",
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(24.dp)
+                                .alpha(
+                                    if (index < gameState.lives)
+                                        1f else 0.2f
+                                ),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+                }
+
+                // Rings
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = "RINGS:",
+                        color = Color(0xFFFFD700),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif
+                    )
+
+                    Text(
+                        text = gameState.ringsRemaining.toString(),
+                        color = Color(0xFFFFD700),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif
+                    )
+                }
+
+                // Score
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = "SCORE:",
+                        color = Color(0xFFFFF4D6),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif
+                    )
+
+                    Text(
+                        text = gameState.score.toString().padStart(6, '0'),
+                        color = Color(0xFFFFF4D6),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+    }
+}
+
+// Pause button
+@Composable
+fun GamePauseButton(
     onPauseClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .background(Color(0xFF1B1B1B))
-            .navigationBarsPadding()
+            .size(25.dp)
+            .clickable { onPauseClicked() },
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-        // Left Side: Remaining Lives
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            repeat(gameState.lives.coerceAtLeast(0)) {
-                Image(
-                    painter = painterResource(id = R.drawable.life_tileset),
-                    contentDescription = "Life",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-
-        // Center: Remaining Gold Rings
-        Text(
-            text = "RINGS: ${gameState.ringsRemaining}",
-            color = Color(0xFFFFD700),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
+        Image(
+            painter = painterResource(
+                id = R.drawable.stop
+            ),
+            contentDescription = "Pause",
+            modifier = Modifier.size(25.dp),
+            contentScale = ContentScale.Fit
         )
-
-        // Right Side: Score + Pause Button
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "SCORE: ${gameState.score.toString().padStart(6, '0')}",
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
-            )
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color.White.copy(alpha = 0.15f))
-                    .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
-                    .clickable { onPauseClicked() }
-            ) {
-                Text(
-                    text = "||",
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
-                )
-            }
-        }
-      }
     }
 }
