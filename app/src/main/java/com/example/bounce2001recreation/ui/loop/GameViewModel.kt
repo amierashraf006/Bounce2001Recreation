@@ -1,3 +1,4 @@
+
 package com.example.bounce2001recreation.ui.loop
 
 import androidx.lifecycle.ViewModel
@@ -17,16 +18,35 @@ class GameViewModel : ViewModel() {
 
     val tileSize = 64f
 
-    private val _gameState = MutableStateFlow(createInitialState())
-    val gameState: StateFlow<GameState> = _gameState.asStateFlow()
+    // Tracks the currently active level
+    private var currentLevelNumber = 1
+
+    private val _gameState =
+        MutableStateFlow(createLevelState(1))
+
+    val gameState: StateFlow<GameState> =
+        _gameState.asStateFlow()
 
     private var isMovingLeft = false
     private var isMovingRight = false
     private var jumpRequested = false
 
-    private fun createInitialState(): GameState {
-        val debugMap = LevelProvider.getDebugLevel()
-        val ringCount = debugMap.grid.flatten().count { it == TileType.GOLD_RING }
+    // ==========================================
+    // LEVEL INITIALIZATION
+    // ==========================================
+
+    private fun createLevelState(
+        levelNumber: Int,
+        status: GameStatus = GameStatus.MAIN_MENU,
+        score: Int = 0,
+        lives: Int = 3
+    ): GameState {
+
+        val levelMap = LevelProvider.getLevel(levelNumber)
+
+        val ringCount = levelMap.grid
+            .flatten()
+            .count { it == TileType.GOLD_RING }
 
         val startBall = BallState(
             xX = tileSize * 1.5f,
@@ -35,14 +55,138 @@ class GameViewModel : ViewModel() {
         )
 
         return GameState(
-            status = GameStatus.MAIN_MENU, // Starts on Main Menu (change to PLAYING if testing directly)
+            status = status,
             ball = startBall,
-            currentLevel = debugMap,
-            ringsRemaining = ringCount
+            currentLevel = levelMap,
+            ringsRemaining = ringCount,
+            score = score,
+            lives = lives
         )
     }
 
-    // --- Input Callbacks (Dev 3 GameControls) ---
+    private fun resetMovement() {
+        isMovingLeft = false
+        isMovingRight = false
+        jumpRequested = false
+    }
+
+    // ==========================================
+    // LEVEL MANAGEMENT
+    // ==========================================
+
+    fun loadLevel(levelNumber: Int) {
+
+        require(
+            levelNumber in 1..LevelProvider.TOTAL_LEVELS
+        ) {
+            "Invalid level number: $levelNumber"
+        }
+
+        resetMovement()
+
+        currentLevelNumber = levelNumber
+
+        _gameState.value = createLevelState(
+            levelNumber = currentLevelNumber,
+            status = GameStatus.PLAYING
+        )
+    }
+
+    fun advanceToNextLevel() {
+
+        if (_gameState.value.status != GameStatus.LEVEL_COMPLETE) {
+            return
+        }
+
+        resetMovement()
+
+        // Check whether all levels have been completed
+        if (currentLevelNumber >= LevelProvider.TOTAL_LEVELS) {
+
+            // Return to the main menu after the final level
+            currentLevelNumber = 1
+
+            _gameState.update {
+                it.copy(status = GameStatus.MAIN_MENU)
+            }
+
+            return
+        }
+
+        // Move to the next level
+        currentLevelNumber++
+
+        val previousState = _gameState.value
+
+        _gameState.value = createLevelState(
+            levelNumber = currentLevelNumber,
+            status = GameStatus.PLAYING,
+            score = previousState.score,
+            lives = previousState.lives
+        )
+    }
+
+    // ==========================================
+    // MENU & GAME TRANSITIONS
+    // ==========================================
+
+    fun startGame() {
+
+        resetMovement()
+
+        // A new game always starts at Level 1
+        currentLevelNumber = 1
+
+        _gameState.value = createLevelState(
+            levelNumber = 1,
+            status = GameStatus.PLAYING,
+            score = 0,
+            lives = 3
+        )
+    }
+
+    fun pauseGame() {
+
+        if (_gameState.value.status == GameStatus.PLAYING) {
+
+            isMovingLeft = false
+            isMovingRight = false
+
+            _gameState.update {
+                it.copy(status = GameStatus.PAUSED)
+            }
+        }
+    }
+
+    fun resumeGame() {
+
+        if (_gameState.value.status == GameStatus.PAUSED) {
+
+            _gameState.update {
+                it.copy(status = GameStatus.PLAYING)
+            }
+        }
+    }
+
+    fun restartLevel() {
+
+        val previousState = _gameState.value
+
+        resetMovement()
+
+        // Reload the current level, not Level 1
+        _gameState.value = createLevelState(
+            levelNumber = currentLevelNumber,
+            status = GameStatus.PLAYING,
+            score = previousState.score,
+            lives = previousState.lives.coerceAtLeast(1)
+        )
+    }
+
+    // ==========================================
+    // PLAYER INPUT
+    // ==========================================
+
     fun setMoveLeft(active: Boolean) {
         isMovingLeft = active
     }
@@ -52,41 +196,24 @@ class GameViewModel : ViewModel() {
     }
 
     fun triggerJump() {
+
         jumpRequested = true
+
         SoundManager.playJump()
     }
 
-    // --- Menu & Pause Transitions (Dev 3 GameHud & GameMenus) ---
-    fun startGame() {
-        _gameState.update { it.copy(status = GameStatus.PLAYING) }
-    }
+    // ==========================================
+    // GAME LOOP
+    // ==========================================
 
-    fun pauseGame() {
-        if (_gameState.value.status == GameStatus.PLAYING) {
-            isMovingLeft = false
-            isMovingRight = false
-            _gameState.update { it.copy(status = GameStatus.PAUSED) }
-        }
-    }
-
-    fun resumeGame() {
-        if (_gameState.value.status == GameStatus.PAUSED) {
-            _gameState.update { it.copy(status = GameStatus.PLAYING) }
-        }
-    }
-
-    fun restartLevel() {
-        isMovingLeft = false
-        isMovingRight = false
-        jumpRequested = false
-        _gameState.value = createInitialState().copy(status = GameStatus.PLAYING)
-    }
-
-    // --- Frame Ticker Update (Driven by MainActivity) ---
     fun onFrameTick(deltaTime: Float) {
-        if (_gameState.value.status != GameStatus.PLAYING) return
+
+        if (_gameState.value.status != GameStatus.PLAYING) {
+            return
+        }
 
         _gameState.update { currentState ->
+
             val physicsResult = Engine2D.updateBall(
                 oldState = currentState.ball,
                 deltaTime = deltaTime,
@@ -96,49 +223,107 @@ class GameViewModel : ViewModel() {
                 levelMap = currentState.currentLevel,
                 tileSize = tileSize
             )
+
             jumpRequested = false
 
-            // 1. Spike Collision -> Lose 1 life & respawn at start (or Game Over)
+            // ==================================
+            // 1. SPIKE COLLISION
+            // ==================================
+
             if (physicsResult.hitSpike) {
+
                 SoundManager.playPop()
+
                 val remainingLives = currentState.lives - 1
+
                 isMovingLeft = false
                 isMovingRight = false
 
                 return@update if (remainingLives <= 0) {
-                    currentState.copy(lives = 0, status = GameStatus.GAME_OVER)
+
+                    currentState.copy(
+                        lives = 0,
+                        status = GameStatus.GAME_OVER
+                    )
+
                 } else {
+
                     currentState.copy(
                         lives = remainingLives,
-                        ball = BallState(xX = tileSize * 1.5f, yY = tileSize * 1.5f, radius = 20f)
+                        ball = BallState(
+                            xX = tileSize * 1.5f,
+                            yY = tileSize * 1.5f,
+                            radius = 20f
+                        )
                     )
                 }
             }
 
-            // 2. Ring Collection -> Remove collected rings from map, update counter & score
+            // ==================================
+            // 2. RING COLLECTION
+            // ==================================
+
             var updatedMap = currentState.currentLevel
             var updatedRings = currentState.ringsRemaining
             var updatedScore = currentState.score
 
-            if (physicsResult.collectedRings.isNotEmpty() && updatedMap != null) {
+            if (
+                physicsResult.collectedRings.isNotEmpty()
+                && updatedMap != null
+            ) {
+
                 SoundManager.playRing()
-                val newGrid = updatedMap.grid.mapIndexed { rowIdx, row ->
-                    row.mapIndexed { colIdx, tile ->
-                        if ((rowIdx to colIdx) in physicsResult.collectedRings) TileType.EMPTY else tile
+
+                val newGrid = updatedMap.grid.mapIndexed {
+                        rowIndex, row ->
+
+                    row.mapIndexed { colIndex, tile ->
+
+                        if (
+                            (rowIndex to colIndex)
+                            in physicsResult.collectedRings
+                        ) {
+                            TileType.EMPTY
+                        } else {
+                            tile
+                        }
                     }
                 }
-                updatedMap = updatedMap.copy(grid = newGrid)
-                updatedRings = (updatedRings - physicsResult.collectedRings.size).coerceAtLeast(0)
-                updatedScore += physicsResult.collectedRings.size * 500
+
+                updatedMap = updatedMap.copy(
+                    grid = newGrid
+                )
+
+                updatedRings = (
+                        updatedRings -
+                                physicsResult.collectedRings.size
+                        ).coerceAtLeast(0)
+
+                updatedScore +=
+                    physicsResult.collectedRings.size * 500
             }
 
-            // 3. Level Exit -> Complete level only when all rings are collected
-            val nextStatus = if (physicsResult.reachedExit && updatedRings == 0) {
+            // ==================================
+            // 3. LEVEL EXIT
+            // ==================================
+
+            val nextStatus = if (
+                physicsResult.reachedExit &&
+                updatedRings == 0
+            ) {
+
                 SoundManager.playLevelComplete()
+
                 GameStatus.LEVEL_COMPLETE
+
             } else {
+
                 currentState.status
             }
+
+            // ==================================
+            // 4. UPDATED GAME STATE
+            // ==================================
 
             currentState.copy(
                 status = nextStatus,
