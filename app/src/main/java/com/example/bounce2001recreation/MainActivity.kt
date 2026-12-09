@@ -32,7 +32,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import com.example.bounce2001recreation.ui.controls.GamePauseButton
 import com.example.bounce2001recreation.ui.audio.SoundManager
-
+import com.example.bounce2001recreation.data.repository.LevelProvider
 class MainActivity : ComponentActivity() {
 
     private val gameViewModel: GameViewModel by viewModels()
@@ -131,21 +131,40 @@ class MainActivity : ComponentActivity() {
 
                     // LAYER 2: Menu & Status Overlays
                     when (gameState.status) {
+
                         GameStatus.MAIN_MENU -> MainMenuScreen(
-                            onStartGame = { gameViewModel.startGame() }
+                            onStartGame = {
+                                gameViewModel.startGame()
+                            }
                         )
+
                         GameStatus.PAUSED -> PauseOverlay(
-                            onResume = { gameViewModel.resumeGame() },
-                            onRestart = { gameViewModel.restartLevel() }
+                            onResume = {
+                                gameViewModel.resumeGame()
+                            },
+                            onRestart = {
+                                gameViewModel.restartLevel()
+                            }
                         )
+
                         GameStatus.GAME_OVER -> GameOverOverlay(
                             score = gameState.score,
-                            onRestart = { gameViewModel.restartLevel() }
+                            onRestart = {
+                                gameViewModel.startGame()
+                            }
                         )
+
                         GameStatus.LEVEL_COMPLETE -> LevelCompleteOverlay(
                             score = gameState.score,
-                            onNextLevel = { gameViewModel.restartLevel() }
+                            isFinalLevel = (
+                                    gameState.currentLevel?.id ==
+                                            LevelProvider.TOTAL_LEVELS
+                                    ),
+                            onNextLevel = {
+                                gameViewModel.advanceToNextLevel()
+                            }
                         )
+
                         GameStatus.PLAYING -> Unit
                     }
                 }
