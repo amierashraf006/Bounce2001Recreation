@@ -44,6 +44,9 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import com.example.bounce2001recreation.ui.audio.SoundManager
 
 @Composable
 fun MainMenuScreen(
@@ -210,6 +213,7 @@ fun PauseOverlay(
                     description = "RESTART",
                     onClick = onRestart
                 )
+                VolumeSliderControl()
             }
         }
     }
@@ -242,6 +246,30 @@ private fun PauseImageButton(
             ),
         contentScale = ContentScale.Fit
     )
+}
+@Composable
+fun VolumeSliderControl(modifier: Modifier = Modifier) {
+    val volume = SoundManager.volume
+    Column(
+        modifier = modifier.width(220.dp).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = if (volume == 0) "SOUND: MUTED" else "SOUND VOLUME: $volume%",
+            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold
+        )
+        Slider(
+            value = volume.toFloat(),
+            onValueChange = { SoundManager.updateVolume(it.toInt()) },
+            onValueChangeFinished = { SoundManager.playJump() },
+            valueRange = 0f..100f,
+            colors = SliderDefaults.colors(
+                thumbColor = Color(0xFFFFD700),
+                activeTrackColor = Color(0xFFFFD700),
+                inactiveTrackColor = Color.Gray
+            )
+        )
+    }
 }
 
 @Composable

@@ -7,6 +7,7 @@ import com.example.bounce2001recreation.data.models.GameStatus
 import com.example.bounce2001recreation.data.models.TileType
 import com.example.bounce2001recreation.data.repository.LevelProvider
 import com.example.bounce2001recreation.physics.Engine2D
+import com.example.bounce2001recreation.ui.audio.SoundManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,7 @@ class GameViewModel : ViewModel() {
 
     fun triggerJump() {
         jumpRequested = true
+        SoundManager.playJump()
     }
 
     // --- Menu & Pause Transitions (Dev 3 GameHud & GameMenus) ---
@@ -98,6 +100,7 @@ class GameViewModel : ViewModel() {
 
             // 1. Spike Collision -> Lose 1 life & respawn at start (or Game Over)
             if (physicsResult.hitSpike) {
+                SoundManager.playPop()
                 val remainingLives = currentState.lives - 1
                 isMovingLeft = false
                 isMovingRight = false
@@ -118,6 +121,7 @@ class GameViewModel : ViewModel() {
             var updatedScore = currentState.score
 
             if (physicsResult.collectedRings.isNotEmpty() && updatedMap != null) {
+                SoundManager.playRing()
                 val newGrid = updatedMap.grid.mapIndexed { rowIdx, row ->
                     row.mapIndexed { colIdx, tile ->
                         if ((rowIdx to colIdx) in physicsResult.collectedRings) TileType.EMPTY else tile
@@ -130,6 +134,7 @@ class GameViewModel : ViewModel() {
 
             // 3. Level Exit -> Complete level only when all rings are collected
             val nextStatus = if (physicsResult.reachedExit && updatedRings == 0) {
+                SoundManager.playLevelComplete()
                 GameStatus.LEVEL_COMPLETE
             } else {
                 currentState.status
