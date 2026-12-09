@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import com.example.bounce2001recreation.ui.controls.GamePauseButton
+import com.example.bounce2001recreation.ui.audio.SoundManager
 
 class MainActivity : ComponentActivity() {
 
@@ -150,5 +151,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+    override fun onDestroy() {
+        super.onDestroy()
+        SoundManager.release()
     }
 }
