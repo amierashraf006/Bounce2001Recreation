@@ -26,24 +26,17 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -77,7 +70,7 @@ fun MenuButton(
             color = Color.White,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Serif
+            fontFamily = FontFamily.SansSerif
         )
     }
 }
@@ -85,7 +78,7 @@ fun MenuButton(
 private val PauseTextColor = Color(0xFF784A32)
 private val PauseBorderColor = Color(0xFF603821)
 private val PauseButtonColor = Color(0xFFFFEDBC)
-private val PauseButtonFontFamily = FontFamily.Monospace
+private val PauseButtonFontFamily = FontFamily.Serif
 
 @Composable
 fun PauseImageButton(
@@ -112,7 +105,6 @@ fun PauseTextButton(
     fontSize: TextUnit = 16.sp
 ) {
     val shape = RoundedCornerShape(3.dp)
-    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     PauseButton(
         onClick = onClick,
@@ -123,20 +115,7 @@ fun PauseTextButton(
     ) {
         BasicText(
             text = text,
-            modifier = Modifier
-                .padding(horizontal = 5.dp)
-                .drawWithContent {
-                    drawContent()
-                    // Reinforce the weight even when the selected font has no Black face.
-                    textLayout?.let { layout ->
-                        drawText(
-                            textLayoutResult = layout,
-                            color = PauseTextColor,
-                            drawStyle = Stroke(width = fontSize.toPx() * 0.045f, join = StrokeJoin.Round)
-                        )
-                    }
-                },
-            onTextLayout = { textLayout = it },
+            modifier = Modifier.padding(horizontal = 5.dp),
             style = TextStyle(
                 color = PauseTextColor,
                 fontSize = fontSize,
