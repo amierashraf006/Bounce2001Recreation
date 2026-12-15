@@ -180,6 +180,7 @@ class MainActivity : ComponentActivity() {
 
                     if (gameViewModel.isLevelSelectionOpen) {
                         SelectLevelOverlay(
+                            playEntrance = gameState.status == GameStatus.MAIN_MENU,
                             onLevelSelected = { level ->
                                 gameViewModel.loadLevel(level)
                                 gameViewModel.closeLevelSelection()
