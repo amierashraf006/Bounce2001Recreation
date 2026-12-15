@@ -112,23 +112,25 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // Right side controls
-                        GameControls(
-                            onLeftChanged = {
-                                gameViewModel.setMoveLeft(it)
-                            },
-                            onRightChanged = {
-                                gameViewModel.setMoveRight(it)
-                            },
-                            onJumpTriggered = {
-                                gameViewModel.triggerJump()
-                            },
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .fillMaxWidth(0.25f)
-                                .fillMaxHeight(0.45f)
-                                .offset(x = 65.dp, y = 0.dp)
-                        )
+                        // Hide touch controls while the pause menu is visible.
+                        if (gameState.status != GameStatus.PAUSED) {
+                            GameControls(
+                                onLeftChanged = {
+                                    gameViewModel.setMoveLeft(it)
+                                },
+                                onRightChanged = {
+                                    gameViewModel.setMoveRight(it)
+                                },
+                                onJumpTriggered = {
+                                    gameViewModel.triggerJump()
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .fillMaxWidth(0.25f)
+                                    .fillMaxHeight(0.45f)
+                                    .offset(x = 65.dp, y = 0.dp)
+                            )
+                        }
                     }
                     Log.d("GAME_DEBUG", "Current status: ${gameState.status}")
                     // LAYER 2: Menu & Status Overlays
@@ -178,6 +180,7 @@ class MainActivity : ComponentActivity() {
 
                     if (gameViewModel.isLevelSelectionOpen) {
                         SelectLevelOverlay(
+                            playEntrance = gameState.status == GameStatus.MAIN_MENU,
                             onLevelSelected = { level ->
                                 gameViewModel.loadLevel(level)
                                 gameViewModel.closeLevelSelection()
