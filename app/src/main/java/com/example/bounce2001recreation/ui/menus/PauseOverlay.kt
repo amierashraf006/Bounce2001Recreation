@@ -16,11 +16,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.bounce2001recreation.R
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 
 @Composable
 fun PauseOverlay(
     onResume: () -> Unit,
-    onRestart: () -> Unit
+    onRestart: () -> Unit,
+    onSelectLevel: () -> Unit,
+    onBackToMainMenu: () -> Unit
 ) {
 
     Box(
@@ -72,8 +76,22 @@ fun PauseOverlay(
                     onClick = onRestart
                 )
 
+                // Select level button
+                Button(
+                    onClick = onSelectLevel
+                ) {
+                    Text("SELECT LEVEL")
+                }
+
                 // Volume slider
                 VolumeSliderControl()
+
+                // Back to main menu button
+                Button(
+                    onClick = onBackToMainMenu
+                ) {
+                    Text("BACK TO MAIN MENU")
+                }
             }
         }
     }

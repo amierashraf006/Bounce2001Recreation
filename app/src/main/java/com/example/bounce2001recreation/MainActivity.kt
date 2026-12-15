@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.example.bounce2001recreation.ui.controls.GamePauseButton
 import com.example.bounce2001recreation.ui.audio.SoundManager
 import com.example.bounce2001recreation.data.repository.LevelProvider
+import com.example.bounce2001recreation.ui.menus.SelectLevelOverlay
+import android.util.Log
 class MainActivity : ComponentActivity() {
 
     private val gameViewModel: GameViewModel by viewModels()
@@ -75,42 +77,42 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize()
                     ) {
                         // Game area
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .fillMaxWidth(canvasRatio)
-                                .fillMaxHeight()
-                                .clipToBounds()
-                        ) {
-                            BounceGameCanvas(
-                                gameState = gameState,
-                                tileSize = gameViewModel.tileSize,
-                                modifier = Modifier.fillMaxSize()
-                            )
-
-                            // Pause button
-                            GamePauseButton(
-                                onPauseClicked = {
-                                    gameViewModel.pauseGame()
-                                },
+                        if (gameState.status != GameStatus.MAIN_MENU) {
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .offset(x = 15.dp, y = 25.dp)
+                                    .align(Alignment.CenterStart)
+                                    .fillMaxWidth(canvasRatio)
+                                    .fillMaxHeight()
+                                    .clipToBounds()
+                            ) {
+                                BounceGameCanvas(
+                                    gameState = gameState,
+                                    tileSize = gameViewModel.tileSize,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+
+                                // Pause button
+                                GamePauseButton(
+                                    onPauseClicked = {
+                                        gameViewModel.pauseGame()
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .offset(x = 15.dp, y = 25.dp)
+                                )
+                            }
+
+                            // Right side HUD
+                            GameHud(
+                                gameState = gameState,
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .fillMaxWidth(hudRatio)
+                                    .fillMaxHeight()
                             )
                         }
 
-                        // Right side HUD
-                        GameHud(
-                            gameState = gameState,
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .fillMaxWidth(hudRatio)
-                                .fillMaxHeight()
-                        )
-                    }
-
-                    // Right side controls
-                    if (gameState.status != GameStatus.MAIN_MENU) {
+                        // Right side controls
                         GameControls(
                             onLeftChanged = {
                                 gameViewModel.setMoveLeft(it)
@@ -128,13 +130,13 @@ class MainActivity : ComponentActivity() {
                                 .offset(x = 65.dp, y = 0.dp)
                         )
                     }
-
+                    Log.d("GAME_DEBUG", "Current status: ${gameState.status}")
                     // LAYER 2: Menu & Status Overlays
                     when (gameState.status) {
 
                         GameStatus.MAIN_MENU -> MainMenuScreen(
                             onStartGame = {
-                                gameViewModel.startGame()
+                                gameViewModel.openLevelSelection()
                             }
                         )
 
@@ -144,13 +146,19 @@ class MainActivity : ComponentActivity() {
                             },
                             onRestart = {
                                 gameViewModel.restartLevel()
+                            },
+                            onSelectLevel = {
+                                gameViewModel.openLevelSelection()
+                            },
+                            onBackToMainMenu = {
+                                gameViewModel.returnToMainMenu()
                             }
                         )
 
                         GameStatus.GAME_OVER -> GameOverOverlay(
                             score = gameState.score,
                             onRestart = {
-                                gameViewModel.startGame()
+                                gameViewModel.restartGame()
                             }
                         )
 
@@ -166,6 +174,18 @@ class MainActivity : ComponentActivity() {
                         )
 
                         GameStatus.PLAYING -> Unit
+                    }
+
+                    if (gameViewModel.isLevelSelectionOpen) {
+                        SelectLevelOverlay(
+                            onLevelSelected = { level ->
+                                gameViewModel.loadLevel(level)
+                                gameViewModel.closeLevelSelection()
+                            },
+                            onBack = {
+                                gameViewModel.closeLevelSelection()
+                            }
+                        )
                     }
                 }
             }

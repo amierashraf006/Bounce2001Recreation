@@ -13,9 +13,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 class GameViewModel : ViewModel() {
 
+    var isLevelSelectionOpen: Boolean by mutableStateOf(false)
+        private set
     val tileSize = 64f
 
     // Tracks the currently active level
@@ -92,6 +97,14 @@ class GameViewModel : ViewModel() {
         )
     }
 
+    fun openLevelSelection() {
+        isLevelSelectionOpen = true
+    }
+
+    fun closeLevelSelection() {
+        isLevelSelectionOpen = false
+    }
+
     fun advanceToNextLevel() {
 
         if (_gameState.value.status != GameStatus.LEVEL_COMPLETE) {
@@ -129,21 +142,6 @@ class GameViewModel : ViewModel() {
     // ==========================================
     // MENU & GAME TRANSITIONS
     // ==========================================
-
-    fun startGame() {
-
-        resetMovement()
-
-        // A new game always starts at Level 1
-        currentLevelNumber = 1
-
-        _gameState.value = createLevelState(
-            levelNumber = 1,
-            status = GameStatus.PLAYING,
-            score = 0,
-            lives = 3
-        )
-    }
 
     fun pauseGame() {
 
@@ -183,6 +181,22 @@ class GameViewModel : ViewModel() {
         )
     }
 
+    fun restartGame() {
+        resetMovement()
+
+        _gameState.value = createLevelState(
+            levelNumber = currentLevelNumber,
+            status = GameStatus.PLAYING,
+            score = 0,
+            lives = 3
+        )
+    }
+
+    fun returnToMainMenu() {
+        _gameState.update { currentState ->
+            currentState.copy(status = GameStatus.MAIN_MENU)
+        }
+    }
     // ==========================================
     // PLAYER INPUT
     // ==========================================
