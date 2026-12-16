@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bounce2001recreation.R
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun GameOverOverlay(
@@ -78,19 +79,19 @@ private fun GameResultOverlay(
 
     // Flash animation
     val titleAlpha = remember {
-        mutableStateOf(1f)
+        mutableFloatStateOf(1f)
     }
 
     LaunchedEffect(Unit) {
         repeat(3) {
 
-            titleAlpha.value = 0f
+            titleAlpha.floatValue = 0f
 
-            delay(250L)
+            delay(250L.milliseconds)
 
-            titleAlpha.value = 1f
+            titleAlpha.floatValue = 1f
 
-            delay(250L)
+            delay(250L.milliseconds)
         }
     }
 
@@ -127,7 +128,7 @@ private fun GameResultOverlay(
                     .offset(y = (-60).dp)
                     .width(titleWidth.dp)
                     .height(titleHeight.dp)
-                    .alpha(titleAlpha.value),
+                    .alpha(titleAlpha.floatValue),
                 contentScale = ContentScale.Fit
             )
 
