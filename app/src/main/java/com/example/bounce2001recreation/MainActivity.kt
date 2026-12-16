@@ -147,7 +147,7 @@ class MainActivity : ComponentActivity() {
                                 gameViewModel.resumeGame()
                             },
                             onRestart = {
-                                gameViewModel.restartLevel()
+                                gameViewModel.restartGame()
                             },
                             onSelectLevel = {
                                 gameViewModel.openLevelSelection()

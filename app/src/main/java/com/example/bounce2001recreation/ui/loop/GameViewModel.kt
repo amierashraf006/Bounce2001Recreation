@@ -166,21 +166,6 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    fun restartLevel() {
-
-        val previousState = _gameState.value
-
-        resetMovement()
-
-        // Reload the current level, not Level 1
-        _gameState.value = createLevelState(
-            levelNumber = currentLevelNumber,
-            status = GameStatus.PLAYING,
-            score = previousState.score,
-            lives = previousState.lives.coerceAtLeast(1)
-        )
-    }
-
     fun restartGame() {
         resetMovement()
 
